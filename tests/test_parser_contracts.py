@@ -4,13 +4,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLineEdit
 
 from main import (
     Analyzer,
     MACHINES,
     MachineIconWidget,
     MainWindow,
+    LoginDialog,
     STATUS_COLORS,
     authenticate_user,
     create_initial_admin,
@@ -33,6 +34,26 @@ class ParserContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+
+    def test_login_password_visibility_toggle(self):
+        dialog = LoginDialog()
+        self.assertEqual(
+            dialog.password_input.echoMode(),
+            QLineEdit.EchoMode.Password,
+        )
+
+        dialog.toggle_password_visibility()
+        self.assertEqual(
+            dialog.password_input.echoMode(),
+            QLineEdit.EchoMode.Normal,
+        )
+
+        dialog.toggle_password_visibility()
+        self.assertEqual(
+            dialog.password_input.echoMode(),
+            QLineEdit.EchoMode.Password,
+        )
+        dialog.close()
 
     def test_baggage_status_color_legend(self):
         expected = {
