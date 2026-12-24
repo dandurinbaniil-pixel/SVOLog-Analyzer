@@ -1880,7 +1880,7 @@ class AnalysisWorker(QThread):
 DARK_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
 QMainWindow, QWidget { background: #0b1422; color: #eaf2fc; }
-QDialog { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #071321,stop:0.52 #102b49,stop:1 #071321); color:#f5f8fc; }
+QDialog { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #071321,stop:0.28 #173b5e,stop:0.62 #0d2946,stop:1 #071321); color:#f5f8fc; }\nQFrame#loginPanel { background:rgba(8,22,39,220); border:1px solid rgba(115,170,218,150); border-radius:22px; }
 QFrame#sidebar { background:#091626; border-right:1px solid #203b5a; }
 QLabel#brand { font-size:20px; font-weight:800; color:#ffffff; }
 QLabel#heading { font-size:25px; font-weight:800; color:#f4f8ff; }
@@ -1912,7 +1912,7 @@ QToolTip { background:#10243a; color:#f4f8ff; border:1px solid #3b6388; padding:
 LIGHT_STYLE = """
 * { font-family:"Segoe UI"; font-size:13px; }
 QMainWindow,QWidget { background:#f2f6fb; color:#1b2b40; }
-QDialog { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #dce9f7,stop:0.5 #f7faff,stop:1 #d9e7f6); color:#1b2b40; }
+QDialog { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #c6d9ed,stop:0.5 #edf5fc,stop:1 #cbdced); color:#1b2b40; }\nQFrame#loginPanel { background:rgba(255,255,255,226); border:1px solid #ffffff; border-radius:22px; }
 QFrame#sidebar { background:#ffffff; border-right:1px solid #d5e0ed; }
 QLabel#brand { font-size:20px; font-weight:800; color:#142943; }
 QLabel#heading { font-size:25px; font-weight:800; color:#142943; }
@@ -2475,7 +2475,7 @@ class MainWindow(QMainWindow):
                     font-weight:600; min-width:210px;
                 }
                 QPushButton#machineCard:hover {
-                    border:2px solid #328bd1; background:#1a3857;
+                    border:2px solid #328bd1;
                 }
             """)
             card.clicked.connect(lambda checked=False, name=machine: self.open_machine(name))
