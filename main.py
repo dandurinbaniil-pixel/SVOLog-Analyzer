@@ -2559,7 +2559,7 @@ class BagHistoryDialog(QDialog):
             + (", ".join(sorted(bag["objects"])) or "—")
             + "\noid (HEX): "
             + (", ".join(oid_values) or "—")
-            + "\nКонечная ошибка: "
+            + "\nНайденная причина / ошибка: "
             + bag.get("final_error", "—")
             + "\nИсточник причины: "
             + bag.get("final_error_source", "Не найдено")
@@ -3360,7 +3360,7 @@ class MainWindow(QMainWindow):
         self.bag_table.setHorizontalHeaderLabels([
             "Номер / alias",
             "Статус",
-            "Конечная ошибка",
+            "Ошибка / причина",
             "Упоминаний",
             "Ошибок",
             "Первый файл",
