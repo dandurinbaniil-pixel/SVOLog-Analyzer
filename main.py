@@ -29,7 +29,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "0.6.2"
+APP_VERSION = "0.7.0"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -2004,6 +2004,8 @@ QMainWindow, QWidget {
     background: #0b1730;
     color: #eaf2ff;
 }
+QLabel { background: transparent; border: 0; }
+QToolTip { background: #102b50; color: #f4f8ff; border: 1px solid #3d6c9e; padding: 6px; }
 QDialog {
     background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
         stop:0 #07152d, stop:0.55 #12315b, stop:1 #07142a);
@@ -2016,7 +2018,9 @@ QFrame#sidebar, QFrame#machineSidebar {
 QLabel#brand { font-size: 19px; font-weight: 800; color: #ffffff; }
 QLabel#heading { font-size: 25px; font-weight: 800; color: #f5f8ff; }
 QLabel#muted { color: #9db4d4; }
-QLabel#metric { font-size: 25px; font-weight: 800; color: #ffffff; }
+QLabel#metric { font-size: 27px; font-weight: 800; color: #ffffff; }
+QLabel#sectionTitle { font-size: 19px; font-weight: 800; color: #f5f8ff; }
+QLabel#cardIcon { background: #173d6b; border: 1px solid #2b659f; border-radius: 12px; color: #65b5ff; font-size: 25px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
 QFrame#card, QFrame#machineCard {
     background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
         stop:0 #1b355b, stop:1 #142947);
@@ -2083,6 +2087,8 @@ QCheckBox { spacing: 8px; }
 LIGHT_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
 QMainWindow, QWidget { background: #edf3fb; color: #1b2b43; }
+QLabel { background: transparent; border: 0; }
+QToolTip { background: #ffffff; color: #1b2b43; border: 1px solid #9db8d8; padding: 6px; }
 QDialog {
     background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
         stop:0 #dce9f8, stop:0.55 #f4f8fd, stop:1 #d6e5f7);
@@ -2094,7 +2100,9 @@ QFrame#sidebar, QFrame#machineSidebar {
 QLabel#brand { font-size: 19px; font-weight: 800; color: #ffffff; }
 QLabel#heading { font-size: 25px; font-weight: 800; color: #172b46; }
 QLabel#muted { color: #687f9e; }
-QLabel#metric { font-size: 25px; font-weight: 800; color: #172b46; }
+QLabel#metric { font-size: 27px; font-weight: 800; color: #172b46; }
+QLabel#sectionTitle { font-size: 19px; font-weight: 800; color: #172b46; }
+QLabel#cardIcon { background: #e8f2ff; border: 1px solid #c9def6; border-radius: 12px; color: #1676cf; font-size: 25px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
 QFrame#card, QFrame#machineCard {
     background: #ffffff; border: 1px solid #d2dfef; border-radius: 12px;
 }
@@ -2539,8 +2547,8 @@ class MainWindow(QMainWindow):
             f"{APP_NAME} {APP_VERSION}"
         )
 
-        self.resize(1500, 940)
-        self.setMinimumSize(1120, 720)
+        self.resize(1600, 1000)
+        self.setMinimumSize(1180, 760)
 
         self.build_ui()
         self.apply_theme()
@@ -2611,10 +2619,10 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("machineSidebar")
-        sidebar.setFixedWidth(245)
+        sidebar.setFixedWidth(252)
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(20, 24, 18, 20)
-        side.setSpacing(12)
+        side.setContentsMargins(22, 26, 20, 22)
+        side.setSpacing(14)
 
         side.addWidget(self.create_logo(False), 0, Qt.AlignmentFlag.AlignLeft)
         brand = QLabel("SVOLog Analyzer")
@@ -2666,8 +2674,8 @@ class MainWindow(QMainWindow):
 
         content = QWidget()
         layout = QVBoxLayout(content)
-        layout.setContentsMargins(34, 26, 34, 26)
-        layout.setSpacing(18)
+        layout.setContentsMargins(42, 34, 42, 30)
+        layout.setSpacing(22)
 
         top = QHBoxLayout()
         title_box = QVBoxLayout()
@@ -2686,7 +2694,7 @@ class MainWindow(QMainWindow):
 
         self.machine_search = QLineEdit()
         self.machine_search.setPlaceholderText("⌕   Поиск оборудования...")
-        self.machine_search.setMinimumHeight(44)
+        self.machine_search.setMinimumHeight(52)
         self.machine_search.textChanged.connect(self.filter_machine_cards)
         layout.addWidget(self.machine_search)
 
@@ -2701,8 +2709,8 @@ class MainWindow(QMainWindow):
             icon = MACHINE_ICONS.get(machine, "▣")
             button = QPushButton(f"{icon}\n\n{machine}")
             button.setObjectName("machineCard")
-            button.setMinimumHeight(178)
-            button.setMinimumWidth(190)
+            button.setMinimumHeight(190)
+            button.setMinimumWidth(210)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setStyleSheet(
                 "QPushButton { font-size: 19px; font-weight: 800; "
@@ -2967,17 +2975,18 @@ class MainWindow(QMainWindow):
 
         page = QWidget()
         layout = self.page_layout(page)
-        layout.setContentsMargins(24, 16, 20, 18)
-        layout.setSpacing(10)
+        layout.setContentsMargins(26, 20, 26, 22)
+        layout.setSpacing(14)
 
         toolbar = QFrame()
         toolbar.setObjectName("card")
         toolbar_layout = QHBoxLayout(toolbar)
-        toolbar_layout.setContentsMargins(12, 8, 12, 8)
-        toolbar_layout.setSpacing(10)
+        toolbar_layout.setContentsMargins(18, 12, 18, 12)
+        toolbar_layout.setSpacing(14)
+        toolbar.setMinimumHeight(62)
 
         section = QLabel("▰  XCT — Главная статистика")
-        section.setStyleSheet("font-size: 17px; font-weight: 800;")
+        section.setObjectName("sectionTitle")
         toolbar_layout.addWidget(section)
         toolbar_layout.addStretch()
 
@@ -3013,8 +3022,8 @@ class MainWindow(QMainWindow):
 
         self.cards = {}
         grid = QGridLayout()
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(9)
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(14)
 
         card_items = [
             ("bags", "▰  Всего багажа"),
@@ -3031,20 +3040,35 @@ class MainWindow(QMainWindow):
             ("conflicts", "🔗  Конфликты связей"),
         ]
 
+        icon_map = {
+            "bags": "▰", "good": "✓", "bad": "!", "unknown": "?",
+            "t2t": "◷", "t2n": "◷", "a2t": "◷", "a2r": "♟",
+            "calibrations": "⚒", "errors": "‼", "unmatched": "ⓘ", "conflicts": "↔"
+        }
+
         for index, (key, caption) in enumerate(card_items):
             card = QFrame()
             card.setObjectName("card")
+            card.setMinimumHeight(94)
             card_layout = QHBoxLayout(card)
-            card_layout.setContentsMargins(13, 9, 13, 9)
-            card_layout.setSpacing(10)
+            card_layout.setContentsMargins(16, 13, 16, 13)
+            card_layout.setSpacing(14)
 
+            icon = QLabel(icon_map.get(key, "•"))
+            icon.setObjectName("cardIcon")
+            icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            card_layout.addWidget(icon, 0, Qt.AlignmentFlag.AlignVCenter)
+
+            text_box = QVBoxLayout()
+            text_box.setSpacing(4)
             name = QLabel(caption)
             name.setObjectName("muted")
+            name.setWordWrap(True)
             value = QLabel("0")
             value.setObjectName("metric")
-            value.setMinimumWidth(55)
-            card_layout.addWidget(name, 1)
-            card_layout.addWidget(value, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            text_box.addWidget(name)
+            text_box.addWidget(value)
+            card_layout.addLayout(text_box, 1)
 
             grid.addWidget(card, index // 4, index % 4)
             self.cards[key] = value
@@ -3057,12 +3081,13 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.status_check_label)
 
         lower = QHBoxLayout()
-        lower.setSpacing(12)
+        lower.setSpacing(16)
 
         errors_panel = QFrame()
         errors_panel.setObjectName("card")
         errors_layout = QVBoxLayout(errors_panel)
-        errors_layout.setContentsMargins(12, 10, 12, 10)
+        errors_layout.setContentsMargins(16, 14, 16, 14)
+        errors_layout.setSpacing(10)
         errors_title = QLabel("⚠  Наиболее частые ошибки")
         errors_title.setStyleSheet("font-size: 15px; font-weight: 800;")
         errors_layout.addWidget(errors_title)
@@ -3077,7 +3102,8 @@ class MainWindow(QMainWindow):
         runs_panel = QFrame()
         runs_panel.setObjectName("card")
         runs_layout = QVBoxLayout(runs_panel)
-        runs_layout.setContentsMargins(12, 10, 12, 10)
+        runs_layout.setContentsMargins(16, 14, 16, 14)
+        runs_layout.setSpacing(10)
         runs_title = QLabel("◷  Последние запуски")
         runs_title.setStyleSheet("font-size: 15px; font-weight: 800;")
         runs_layout.addWidget(runs_title)
