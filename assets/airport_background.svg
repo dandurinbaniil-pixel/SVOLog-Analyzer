@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#07162d"/><stop offset=".52" stop-color="#174b78"/><stop offset="1" stop-color="#07162b"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#4ca5e8" stop-opacity=".25"/><stop offset="1" stop-color="#0b2444" stop-opacity=".04"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#193e60"/><stop offset="1" stop-color="#061326"/></linearGradient>
+ <linearGradient id="scanner" x2="1" y2="1"><stop stop-color="#314d69"/><stop offset="1" stop-color="#101f32"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#39a9ff" stop-opacity=".35"/><stop offset="1" stop-color="#39a9ff" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<circle cx="360" cy="320" r="330" fill="url(#glow)"/>
+<circle cx="1500" cy="270" r="400" fill="url(#glow)" opacity=".7"/>
+<path d="M0 0H1920V640H0Z" fill="#0b2744" opacity=".22"/>
+<!-- terminal windows -->
+<g stroke="#9bd5ff" stroke-opacity=".22" stroke-width="12" fill="url(#glass)">
+ <path d="M40 65H1880V640H40Z"/><path d="M320 65V640M650 65V640M980 65V640M1310 65V640M1640 65V640"/>
+ <path d="M40 340H1880"/>
+</g>
+<!-- distant runway, aircraft and control tower -->
+<path d="M0 570L1920 520V760L0 760Z" fill="#0a1e33" opacity=".75"/>
+<path d="M270 495L620 495L820 455L900 455L820 510L620 520L270 520L190 545L170 535Z" fill="#c6d9e8" opacity=".72"/>
+<path d="M470 495L530 425L565 425L550 500M470 510L545 570L575 570L540 505" fill="#c6d9e8" opacity=".55"/>
+<rect x="1500" y="350" width="65" height="190" rx="8" fill="#102b48"/><path d="M1485 350L1532 295L1580 350Z" fill="#1e4a70"/><rect x="1505" y="365" width="55" height="18" fill="#53b9ff" opacity=".5"/>
+<g fill="#e2f4ff" opacity=".7"><circle cx="190" cy="595" r="4"/><circle cx="350" cy="610" r="4"/><circle cx="710" cy="605" r="4"/><circle cx="1120" cy="590" r="4"/><circle cx="1700" cy="610" r="4"/></g>
+<path d="M0 690L1920 650V1080H0Z" fill="url(#floor)"/>
+<path d="M0 730L1920 690M0 850L1920 800M0 1000L1920 940" stroke="#7ab8e8" stroke-opacity=".13" stroke-width="3"/>
+<path d="M160 1080L770 700M1760 1080L1190 700" stroke="#7ab8e8" stroke-opacity=".12" stroke-width="3"/>
+<!-- baggage scanner -->
+<g transform="translate(1040 525)">
+ <rect x="0" y="55" width="650" height="350" rx="30" fill="url(#scanner)" stroke="#77b8e9" stroke-opacity=".45" stroke-width="7"/>
+ <rect x="34" y="95" width="580" height="230" rx="16" fill="#07111f" stroke="#4d83ad" stroke-width="5"/>
+ <rect x="65" y="125" width="520" height="165" rx="8" fill="#102f4b"/>
+ <path d="M80 240L200 150L310 235L420 145L560 250" fill="none" stroke="#38aaff" stroke-width="5" opacity=".65"/>
+ <path d="M95 260H555" stroke="#3b9ddd" stroke-width="3" opacity=".6"/>
+ <circle cx="560" cy="75" r="13" fill="#53dfae"/><circle cx="515" cy="75" r="13" fill="#f3bd56"/>
+ <rect x="-35" y="350" width="720" height="45" rx="14" fill="#091725"/>
+ <g fill="#213d55" stroke="#6b9dc2" stroke-width="3"><circle cx="75" cy="415" r="22"/><circle cx="565" cy="415" r="22"/></g>
+</g>
+<!-- conveyor -->
+<path d="M0 905L1035 830L1130 930L0 1080Z" fill="#101f2e" stroke="#4e789a" stroke-width="6"/>
+<path d="M0 945L1040 860M0 990L1080 900M0 1035L1110 940" stroke="#86b5d7" stroke-opacity=".3" stroke-width="9"/>
+<!-- luggage silhouettes -->
+<g transform="translate(300 760)">
+ <rect x="0" y="35" width="190" height="190" rx="24" fill="#172c40" stroke="#6d9cbd" stroke-width="6"/>
+ <path d="M55 35V10Q55 -15 95 -15Q135 -15 135 10V35" fill="none" stroke="#6d9cbd" stroke-width="12"/>
+ <path d="M95 60V200" stroke="#6d9cbd" stroke-opacity=".45" stroke-width="5"/>
+ <circle cx="35" cy="232" r="12" fill="#0a1420"/><circle cx="155" cy="232" r="12" fill="#0a1420"/>
+</g>
+<g transform="translate(670 820) scale(.72)">
+ <rect x="0" y="35" width="190" height="190" rx="24" fill="#243b50" stroke="#80a9c7" stroke-width="6"/>
+ <path d="M55 35V10Q55 -15 95 -15Q135 -15 135 10V35" fill="none" stroke="#80a9c7" stroke-width="12"/>
+ <circle cx="35" cy="232" r="12" fill="#0a1420"/><circle cx="155" cy="232" r="12" fill="#0a1420"/>
+</g>
+<!-- decorative lighting -->
+<path d="M0 35H1920" stroke="#a9d8fa" stroke-opacity=".35" stroke-width="8"/>
+<path d="M80 20H650M920 20H1480M1600 20H1840" stroke="#e3f5ff" stroke-opacity=".5" stroke-width="5"/>
+<rect width="1920" height="1080" fill="#06162b" opacity=".24"/>
+</svg>
