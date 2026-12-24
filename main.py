@@ -1395,6 +1395,12 @@ STATUS_RE = re.compile(
     re.I
 )
 
+BAG_STATUS_RE = re.compile(
+    r"\b0\d{10}[A-Z0-9]{5,40}?"
+    r"(1A2A|1N2N|1T2T|1T2N|1A2T|1A2R)\b",
+    re.I
+)
+
 SET_BER_RE = re.compile(
     r"\bSet\s+ber\s*:\s*.*?\bber\s*=\s*([A-Z0-9_]+)",
     re.I
@@ -1579,14 +1585,19 @@ def extract_status(line):
 
     match = SEND_BER_RE.search(line)
 
-    if not match:
-        return None
+    if match:
+        ber_string = match.group(1).upper()
+        status_match = STATUS_RE.search(ber_string)
 
-    ber_string = match.group(1).upper()
-    status_match = STATUS_RE.search(ber_string)
+        if status_match:
+            return status_match.group(1).upper()
 
-    if status_match:
-        return status_match.group(1).upper()
+    # Some logs carry the final status inside the full BER payload itself.
+    # Example: 0555837092100000010000I000001N2N.
+    embedded_status = BAG_STATUS_RE.search(line)
+
+    if embedded_status:
+        return embedded_status.group(1).upper()
 
     return None
 
