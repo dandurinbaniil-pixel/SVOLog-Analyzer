@@ -1409,9 +1409,9 @@ LEVEL_RE = re.compile(
 STATUS_COLORS = {
     "1A2A": QColor("#22C55E"),
     "1N2N": QColor("#EF4444"),
-    "1T2T": QColor("#EF4444"),
+    "1T2T": QColor("#F97316"),
     "1T2N": QColor("#A855F7"),
-    "1A2T": QColor("#EAB308"),
+    "1A2T": QColor("#A855F7"),
     "1A2R": QColor("#F97316"),
 }
 
