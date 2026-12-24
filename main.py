@@ -30,7 +30,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "0.9.0"
+APP_VERSION = "1.0.0"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -336,7 +336,7 @@ class LoginDialog(QDialog):
         self.user = None
 
         self.setWindowTitle("Вход — SVOLog Analyzer")
-        self.setFixedSize(1120, 740)
+        self.setFixedSize(1440, 900)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
         if ICON_PATH.exists():
@@ -367,12 +367,13 @@ class LoginDialog(QDialog):
 
         panel = QFrame()
         panel.setObjectName("loginPanel")
-        panel.setFixedWidth(440)
+        panel.setFixedWidth(470)
         layout = QVBoxLayout(panel)
-        layout.setContentsMargins(42, 34, 42, 30)
+        layout.setContentsMargins(46, 42, 46, 38)
         layout.setSpacing(13)
 
-        root_layout.addWidget(panel, 0, Qt.AlignmentFlag.AlignHCenter)
+        root_layout.addWidget(panel, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        root_layout.setContentsMargins(104, 0, 0, 0)
         root_layout.addStretch(1)
 
         logo = QLabel("SVO")
@@ -1932,70 +1933,74 @@ class AnalysisWorker(QThread):
 
 DARK_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
-QMainWindow, QWidget { background: #0b1220; color: #e6edf7; }
+QMainWindow, QWidget { background: #081426; color: #eaf3ff; }
 QLabel { background: transparent; border: 0; }
-QToolTip { background: #17243a; color: #f5f8ff; border: 1px solid #385477; padding: 8px; }
-QFrame#sidebar, QFrame#machineSidebar { background: #101b2d; border-right: 1px solid #22344d; }
-QLabel#brand { font-size: 19px; font-weight: 800; color: #f5f8ff; letter-spacing: 0.4px; }
-QLabel#heading { font-size: 29px; font-weight: 800; color: #f4f7fc; }
-QLabel#muted { color: #8fa2bd; }
-QLabel#metric { font-size: 29px; font-weight: 800; color: #f7faff; }
-QLabel#sectionTitle { font-size: 18px; font-weight: 800; color: #f4f7fc; }
-QLabel#cardIcon { background: #1b3554; border: 1px solid #2d5279; border-radius: 14px; color: #75c4ff; font-size: 24px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
-QFrame#card, QFrame#machineCard { background: #121f33; border: 1px solid #263c59; border-radius: 16px; }
-QFrame#card:hover { border-color: #3b6d9c; }
-QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #17395b, stop:0.55 #142943, stop:1 #18243b); border: 1px solid #31577c; border-radius: 22px; } QLabel#heroTitle { color: #f7fbff; font-size: 25px; font-weight: 800; } QLabel#heroSubtitle { color: #b6c9df; font-size: 13px; }
-QPushButton { background: #1a2b43; border: 1px solid #2c4564; border-radius: 10px; padding: 10px 16px; color: #e9f2fc; font-weight: 600; }
-QPushButton:hover { background: #233d5c; border-color: #4a8cc2; }
-QPushButton:pressed { background: #174e7e; }
-QPushButton:disabled { color: #667991; background: #172337; border-color: #26364c; }
-QPushButton#primary { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #1688e8, stop:1 #1267bd); border: 1px solid #329deb; border-radius: 10px; color: white; font-weight: 800; padding: 11px 19px; }
-QPushButton#primary:hover { background: #2698ef; }
-QPushButton#machineCard { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #192f4a, stop:1 #142238); border: 1px solid #304e70; border-radius: 19px; color: #f4f8ff; font-size: 19px; font-weight: 800; padding: 24px; text-align: left; }
-QPushButton#machineCard:hover { background: #1c3e60; border: 1px solid #4aa9ef; }
-QPushButton#nav { text-align: left; padding: 13px 15px; min-height: 23px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #a9bad0; font-weight: 600; }
-QPushButton#nav[child="true"] { margin-left: 18px; padding-left: 22px; color: #8fa9c5; border-left: 2px solid #31516f; }
-QPushButton#nav:hover { background: #1a2d47; color: white; }
-QPushButton#nav[active="true"] { background: #173d61; border: 1px solid #2d6594; color: white; font-weight: 800; }
-QLineEdit, QComboBox, QSpinBox, QTextEdit { background: #0e1a2b; border: 1px solid #2b4562; border-radius: 10px; padding: 11px 13px; color: #edf5ff; selection-background-color: #176eaa; min-height: 20px; }
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid #3da9f4; }
-QTableWidget { background: #0e1a2b; alternate-background-color: #13243a; gridline-color: #203750; border: 1px solid #263f5a; border-radius: 13px; selection-background-color: #1e5682; selection-color: white; padding: 5px; }
-QHeaderView::section { background: #182b44; color: #dceafa; padding: 13px 11px; border: 0; border-right: 1px solid #2a435d; border-bottom: 1px solid #2a435d; font-weight: 700; }
-QProgressBar { background: #15263b; border: 1px solid #2a4561; border-radius: 7px; text-align: center; color: white; min-height: 17px; }
-QProgressBar::chunk { background: #2698e5; border-radius: 6px; }
-QStatusBar { background: #0c1727; color: #93a9c2; border-top: 1px solid #1f344e; }
+QToolTip { background: #142944; color: #f5f9ff; border: 1px solid #4776a4; padding: 8px; }
+QFrame#sidebar, QFrame#machineSidebar { background: #0a1b31; border-right: 1px solid #1e3c5e; }
+QLabel#brand { font-size: 19px; font-weight: 850; color: #f5f9ff; letter-spacing: 0.5px; }
+QLabel#heading { font-size: 27px; font-weight: 850; color: #f5f9ff; padding-bottom: 4px; }
+QLabel#muted { color: #8fa9c7; }
+QLabel#metric { font-size: 30px; font-weight: 850; color: #f7fbff; }
+QLabel#sectionTitle { font-size: 17px; font-weight: 850; color: #f4f8ff; }
+QLabel#cardIcon { background: #12365a; border: 1px solid #245783; border-radius: 15px; color: #72c6ff; font-size: 24px; font-weight: 800; min-width: 50px; max-width: 50px; min-height: 50px; max-height: 50px; }
+QFrame#card, QFrame#machineCard { background: #10243d; border: 1px solid #244666; border-radius: 17px; }
+QFrame#card:hover { border-color: #398ed0; }
+QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #123b64, stop:0.52 #102b49, stop:1 #162943); border: 1px solid #31618e; border-radius: 22px; }
+QLabel#heroTitle { color: #f7fbff; font-size: 27px; font-weight: 850; }
+QLabel#heroSubtitle { color: #b6cce4; font-size: 14px; }
+QPushButton { background: #183451; border: 1px solid #2c5276; border-radius: 10px; padding: 10px 16px; color: #eaf4ff; font-weight: 650; }
+QPushButton:hover { background: #21486d; border-color: #55a9e8; }
+QPushButton:pressed { background: #145487; }
+QPushButton:disabled { color: #667e98; background: #14263b; border-color: #263d55; }
+QPushButton#primary { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #1598f4, stop:1 #0867c2); border: 1px solid #48b0ff; border-radius: 10px; color: white; font-weight: 850; padding: 12px 20px; }
+QPushButton#primary:hover { background: #269ff3; }
+QPushButton#machineCard { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #163b60, stop:1 #10243e); border: 1px solid #2d5980; border-radius: 20px; color: #f4f8ff; font-size: 20px; font-weight: 850; padding: 25px; text-align: center; }
+QPushButton#machineCard:hover { background: #1b4a73; border: 2px solid #52b6ff; }
+QPushButton#nav { text-align: left; padding: 13px 15px; min-height: 23px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #a9bfd8; font-weight: 650; }
+QPushButton#nav[child="true"] { margin-left: 18px; padding-left: 22px; color: #91abc8; border-left: 2px solid #315a7d; }
+QPushButton#nav:hover { background: #153657; color: white; }
+QPushButton#nav[active="true"] { background: #124878; border: 1px solid #287bb4; color: white; font-weight: 850; }
+QLineEdit, QComboBox, QSpinBox, QTextEdit { background: #0b1c31; border: 1px solid #294968; border-radius: 10px; padding: 11px 13px; color: #edf6ff; selection-background-color: #176eaa; min-height: 22px; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid #43b2ff; }
+QTableWidget { background: #0b1c31; alternate-background-color: #102640; gridline-color: #1e3b58; border: 1px solid #254765; border-radius: 13px; selection-background-color: #1c5685; selection-color: white; padding: 5px; }
+QHeaderView::section { background: #15314f; color: #dcecff; padding: 13px 11px; border: 0; border-right: 1px solid #294765; border-bottom: 1px solid #294765; font-weight: 750; }
+QProgressBar { background: #142b43; border: 1px solid #2a4b69; border-radius: 7px; text-align: center; color: white; min-height: 17px; }
+QProgressBar::chunk { background: #269eea; border-radius: 6px; }
+QStatusBar { background: #091a2e; color: #93acc8; border-top: 1px solid #1f3b57; }
 QCheckBox { spacing: 9px; }
-QDialog { background: #101b2d; }
+QDialog { background: #0b1c31; }
 """
 
 LIGHT_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
-QMainWindow, QWidget { background: #f3f6fb; color: #1d2d43; }
+QMainWindow, QWidget { background: #eef4fa; color: #203650; }
 QLabel { background: transparent; border: 0; }
 QToolTip { background: white; color: #1c2c42; border: 1px solid #b9cde2; padding: 8px; }
-QFrame#sidebar, QFrame#machineSidebar { background: #122a46; border-right: 1px solid #d3dfeb; }
-QLabel#brand { font-size: 19px; font-weight: 800; color: white; }
-QLabel#heading { font-size: 29px; font-weight: 800; color: #192d46; }
-QLabel#muted { color: #70839b; }
-QLabel#metric { font-size: 29px; font-weight: 800; color: #192d46; }
-QLabel#sectionTitle { font-size: 18px; font-weight: 800; color: #192d46; }
-QLabel#cardIcon { background: #e6f2fc; border: 1px solid #c9dff2; border-radius: 14px; color: #1879c4; font-size: 24px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
-QFrame#card, QFrame#machineCard { background: white; border: 1px solid #dbe5ef; border-radius: 16px; }
-QFrame#card:hover { border-color: #a9c8e3; }
-QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #e4f2ff, stop:0.55 #f0f6fc, stop:1 #e8eff9); border: 1px solid #cfdeed; border-radius: 22px; } QLabel#heroTitle { color: #192d46; font-size: 25px; font-weight: 800; } QLabel#heroSubtitle { color: #607995; font-size: 13px; }
-QPushButton { background: #edf3f9; border: 1px solid #d2deea; border-radius: 10px; padding: 10px 16px; color: #263d58; font-weight: 600; }
-QPushButton:hover { background: #e0edf9; border-color: #8eb9df; }
-QPushButton#primary { background: #147ed0; border: 1px solid #147ed0; border-radius: 10px; color: white; font-weight: 800; padding: 11px 19px; }
-QPushButton#machineCard { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #ffffff, stop:1 #edf5fc); border: 1px solid #cbdceb; border-radius: 19px; color: #1b3552; font-size: 19px; font-weight: 800; padding: 24px; text-align: left; }
-QPushButton#machineCard:hover { background: #e8f3fc; border: 1px solid #4297d6; }
-QPushButton#nav { text-align: left; padding: 13px 15px; min-height: 23px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #d4e4f5; font-weight: 600; }
+QFrame#sidebar, QFrame#machineSidebar { background: #102e4d; border-right: 1px solid #d3dfeb; }
+QLabel#brand { font-size: 19px; font-weight: 850; color: white; }
+QLabel#heading { font-size: 27px; font-weight: 850; color: #18334f; padding-bottom: 4px; }
+QLabel#muted { color: #7188a2; }
+QLabel#metric { font-size: 30px; font-weight: 850; color: #18334f; }
+QLabel#sectionTitle { font-size: 17px; font-weight: 850; color: #18334f; }
+QLabel#cardIcon { background: #e2f1ff; border: 1px solid #c5dff5; border-radius: 15px; color: #1879c4; font-size: 24px; font-weight: 800; min-width: 50px; max-width: 50px; min-height: 50px; max-height: 50px; }
+QFrame#card, QFrame#machineCard { background: white; border: 1px solid #d5e2ef; border-radius: 17px; }
+QFrame#card:hover { border-color: #9dc7e8; }
+QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #dcefff, stop:0.52 #edf6ff, stop:1 #e3edf8); border: 1px solid #c7dced; border-radius: 22px; }
+QLabel#heroTitle { color: #18334f; font-size: 27px; font-weight: 850; }
+QLabel#heroSubtitle { color: #607995; font-size: 14px; }
+QPushButton { background: #edf4fa; border: 1px solid #cfdeeb; border-radius: 10px; padding: 10px 16px; color: #263d58; font-weight: 650; }
+QPushButton:hover { background: #e0effb; border-color: #83b8e2; }
+QPushButton#primary { background: #147ed0; border: 1px solid #147ed0; border-radius: 10px; color: white; font-weight: 850; padding: 12px 20px; }
+QPushButton#machineCard { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #ffffff, stop:1 #e8f3fc); border: 1px solid #c6dced; border-radius: 20px; color: #1b3552; font-size: 20px; font-weight: 850; padding: 25px; text-align: center; }
+QPushButton#machineCard:hover { background: #e7f4ff; border: 2px solid #4297d6; }
+QPushButton#nav { text-align: left; padding: 13px 15px; min-height: 23px; background: transparent; border: 1px solid transparent; border-radius: 10px; color: #d4e4f5; font-weight: 650; }
 QPushButton#nav[child="true"] { margin-left: 18px; padding-left: 22px; color: #a9c2dc; border-left: 2px solid #6688aa; }
 QPushButton#nav:hover { background: #1a3b5f; color: white; }
-QPushButton#nav[active="true"] { background: #1d5b8d; border: 1px solid #3a85ba; color: white; font-weight: 800; }
-QLineEdit, QComboBox, QSpinBox, QTextEdit { background: white; border: 1px solid #ccd9e7; border-radius: 10px; padding: 11px 13px; color: #1c2c42; min-height: 20px; }
+QPushButton#nav[active="true"] { background: #1d5b8d; border: 1px solid #3a85ba; color: white; font-weight: 850; }
+QLineEdit, QComboBox, QSpinBox, QTextEdit { background: white; border: 1px solid #ccd9e7; border-radius: 10px; padding: 11px 13px; color: #1c2c42; min-height: 22px; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid #328bd0; }
 QTableWidget { background: white; alternate-background-color: #f3f7fb; gridline-color: #e0e8f0; border: 1px solid #d5e0eb; border-radius: 13px; selection-background-color: #d8ebfb; selection-color: #1c2c42; padding: 5px; }
-QHeaderView::section { background: #e9f1f8; color: #263d58; padding: 13px 11px; border: 0; border-right: 1px solid #d5e0eb; border-bottom: 1px solid #d5e0eb; font-weight: 700; }
+QHeaderView::section { background: #e9f1f8; color: #263d58; padding: 13px 11px; border: 0; border-right: 1px solid #d5e0eb; border-bottom: 1px solid #d5e0eb; font-weight: 750; }
 QProgressBar { background: #e7eef6; border: 1px solid #ccd9e7; border-radius: 7px; text-align: center; min-height: 17px; }
 QProgressBar::chunk { background: #238bd4; border-radius: 6px; }
 QStatusBar { background: white; color: #6e829b; border-top: 1px solid #dbe5ef; }
@@ -2464,7 +2469,7 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("machineSidebar")
-        sidebar.setFixedWidth(276)
+        sidebar.setFixedWidth(244)
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(22, 26, 20, 22)
         side.setSpacing(14)
@@ -2519,12 +2524,12 @@ class MainWindow(QMainWindow):
 
         content = QWidget()
         layout = QVBoxLayout(content)
-        layout.setContentsMargins(46, 38, 46, 34)
-        layout.setSpacing(24)
+        layout.setContentsMargins(38, 30, 38, 26)
+        layout.setSpacing(20)
 
         hero = QFrame()
         hero.setObjectName("hero")
-        hero.setMinimumHeight(142)
+        hero.setMinimumHeight(156)
         hero_layout = QHBoxLayout(hero)
         hero_layout.setContentsMargins(28, 24, 28, 24)
         title_box = QVBoxLayout()
@@ -2554,7 +2559,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.machine_search)
 
         self.machine_grid = QGridLayout()
-        self.machine_grid.setSpacing(20)
+        self.machine_grid.setSpacing(22)
         self.machine_buttons = {}
 
         for index, machine in enumerate(MACHINES):
@@ -2564,7 +2569,7 @@ class MainWindow(QMainWindow):
             icon = MACHINE_ICONS.get(machine, "▣")
             button = QPushButton(f"{icon}\n\n{machine}")
             button.setObjectName("machineCard")
-            button.setMinimumHeight(184)
+            button.setMinimumHeight(196)
             button.setMinimumWidth(230)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setStyleSheet(
@@ -2659,7 +2664,7 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(276)
+        sidebar.setFixedWidth(244)
 
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(22, 28, 20, 24)
@@ -2811,8 +2816,8 @@ class MainWindow(QMainWindow):
     def page_layout(self, page):
 
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(38, 32, 38, 30)
-        layout.setSpacing(19)
+        layout.setContentsMargins(28, 24, 28, 24)
+        layout.setSpacing(15)
 
         return layout
 
@@ -2905,10 +2910,10 @@ class MainWindow(QMainWindow):
         for index, (key, caption) in enumerate(card_items):
             card = QFrame()
             card.setObjectName("card")
-            card.setMinimumHeight(116)
+            card.setMinimumHeight(132)
             card_layout = QHBoxLayout(card)
-            card_layout.setContentsMargins(18, 16, 18, 16)
-            card_layout.setSpacing(14)
+            card_layout.setContentsMargins(20, 18, 20, 18)
+            card_layout.setSpacing(16)
 
             icon = QLabel(icon_map.get(key, "•"))
             icon.setObjectName("cardIcon")
@@ -2927,6 +2932,7 @@ class MainWindow(QMainWindow):
             card_layout.addLayout(text_box, 1)
 
             grid.addWidget(card, index // 4, index % 4)
+            grid.setColumnStretch(index % 4, 1)
             self.cards[key] = value
 
         layout.addLayout(grid)
@@ -2970,7 +2976,7 @@ class MainWindow(QMainWindow):
         self.recent_runs_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         runs_layout.addWidget(self.recent_runs_table, 1)
 
-        lower.addWidget(errors_panel, 5)
+        lower.addWidget(errors_panel, 6)
         lower.addWidget(runs_panel, 5)
         layout.addLayout(lower, 1)
 
