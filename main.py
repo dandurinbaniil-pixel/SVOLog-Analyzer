@@ -323,6 +323,21 @@ def finish_session(session_id):
         ))
 
 
+class AirportBackgroundWidget(QWidget):
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        if BACKGROUND_PATH.exists():
+            renderer = QSvgRenderer(str(BACKGROUND_PATH))
+            if renderer.isValid():
+                renderer.render(painter, QRectF(self.rect()))
+            else:
+                painter.fillRect(self.rect(), QColor("#08172e"))
+        else:
+            painter.fillRect(self.rect(), QColor("#08172e"))
+        painter.fillRect(self.rect(), QColor(4, 15, 32, 150))
+
 # ============================================================
 # LOGIN DIALOG
 # ============================================================
@@ -2462,7 +2477,7 @@ class MainWindow(QMainWindow):
 
     def create_machine_menu(self):
 
-        page = QWidget()
+        page = AirportBackgroundWidget()
         page.setObjectName("machinePage")
         root = QHBoxLayout(page)
         root.setContentsMargins(0, 0, 0, 0)
@@ -2819,7 +2834,7 @@ class MainWindow(QMainWindow):
 
     def create_home(self):
 
-        page = QWidget()
+        page = AirportBackgroundWidget()
         page.setObjectName("dashboardPage")
         layout = self.page_layout(page)
         layout.setContentsMargins(24, 18, 24, 20)
