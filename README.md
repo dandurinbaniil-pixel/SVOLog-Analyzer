@@ -30,7 +30,7 @@ The app is offline. The airport artwork is stored locally in the repository; no 
 The analysis logic, SQLite history, baggage details, RCC, EVALUATION, СТ and SVO AI sections remain part of the application. Some analysis subsections still depend on the log samples and parsing rules available to the project.
 
 
-Текущая версия приложения: **1.2.2**. Тёмная аэропортовая тема, адаптивное окно авторизации, рабочее меню оборудования и регрессионные тесты парсинга.
+Текущая версия приложения: **1.2.3**. Тёмная аэропортовая тема, адаптивное окно авторизации, рабочее меню оборудования и регрессионные тесты парсинга.
 
 
 ## Run regression tests
