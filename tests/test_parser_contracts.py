@@ -113,6 +113,26 @@ class ParserContractTests(unittest.TestCase):
         self.assertIn("5558370921", analyzer.bags)
         self.assertEqual(analyzer.bags["5558370921"]["status"], "1N2N")
 
+    def test_linked_error_is_used_when_no_set_ber_reason_exists(self):
+        lines = [
+            "2025-05-15 14:20:00 " + SAMPLE_BER,
+            "2025-05-15 14:20:01 ERROR bad image quality " + SAMPLE_BER,
+        ]
+
+        with tempfile.TemporaryDirectory() as directory:
+            log_path = Path(directory) / "cause.log"
+            log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            analyzer = Analyzer()
+            analyzer.analyze([log_path])
+
+        bag = analyzer.bags["5558370921"]
+        self.assertEqual(bag["final_error"], "bad image quality")
+        self.assertEqual(
+            bag["final_error_source"],
+            "Связанная ERROR-строка",
+        )
+
     def test_timestamp_parser_accepts_supported_formats(self):
         self.assertIsNotNone(parse_timestamp("2025-05-15 14:20:00,123 INFO"))
         self.assertIsNotNone(parse_timestamp("2025/05/15 14:20:00 INFO"))
