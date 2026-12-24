@@ -3746,6 +3746,7 @@ def main():
     app = QApplication(sys.argv)
 
     app.setApplicationName(APP_NAME)
+    app.setStyleSheet(DARK_STYLE)
 
     login_dialog = LoginDialog()
 
