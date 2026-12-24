@@ -332,15 +332,16 @@ class LoginDialog(QDialog):
 
         self.user = None
 
+        self.setObjectName("loginDialog")
         self.setWindowTitle("Вход — SVOLog Analyzer")
-        self.setFixedSize(450, 470)
+        self.setFixedSize(500, 570)
 
         if ICON_PATH.exists():
             self.setWindowIcon(QIcon(str(ICON_PATH)))
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(42, 30, 42, 30)
-        layout.setSpacing(15)
+        layout.setContentsMargins(54, 38, 54, 38)
+        layout.setSpacing(18)
 
         logo = QLabel("SVO")
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1128,9 +1129,9 @@ LEVEL_RE = re.compile(
 STATUS_COLORS = {
     "1A2A": QColor("#22C55E"),
     "1N2N": QColor("#EF4444"),
-    "1T2T": QColor("#EF4444"),
+    "1T2T": QColor("#F97316"),
     "1T2N": QColor("#A855F7"),
-    "1A2T": QColor("#EAB308"),
+    "1A2T": QColor("#A855F7"),
     "1A2R": QColor("#F97316"),
 }
 
@@ -1877,299 +1878,66 @@ class AnalysisWorker(QThread):
 # ============================================================
 
 DARK_STYLE = """
-* {
-    font-family: "Segoe UI";
-    font-size: 13px;
-}
-
-QMainWindow, QWidget {
-    background: #151d2b;
-    color: #e8edf5;
-}
-
-QDialog {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 #101b2c, stop:0.55 #172b45, stop:1 #0d1726);
-    color: #f4f7fc;
-}
-
-QFrame#sidebar {
-    background: #101a2a;
-    border-right: 1px solid #263a55;
-}
-
-QLabel#brand {
-    font-size: 19px;
-    font-weight: 700;
-    color: white;
-}
-
-QLabel#heading {
-    font-size: 25px;
-    font-weight: 700;
-    color: #f5f7fb;
-}
-
-QLabel#muted {
-    color: #9aa8bd;
-}
-
-QLabel#metric {
-    font-size: 25px;
-    font-weight: 700;
-}
-
-QFrame#card {
-    background: #202d40;
-    border: 1px solid #344760;
-    border-radius: 14px;
-}
-
-QPushButton {
-    background: #263449;
-    border: 1px solid #3a4b64;
-    border-radius: 8px;
-    padding: 10px 14px;
-    color: #eaf0f8;
-}
-
-QPushButton:hover {
-    background: #354d6b;
-    border-color: #52749b;
-}
-QPushButton:pressed {
-    background: #1d5e9f;
-}
-
-QPushButton#primary {
-    background: #287fd5;
-    border: 1px solid #4598ec;
-    border-radius: 9px;
-    color: white;
-    font-weight: 700;
-}
-QPushButton#primary:hover {
-    background: #3692e8;
-}
-
-QPushButton#nav {
-    text-align: left;
-    padding: 12px 14px;
-    min-height: 20px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    color: #b9c5d6;
-}
-QPushButton#nav[child="true"] {
-    margin-left: 18px;
-    padding-left: 22px;
-    color: #91a8c4;
-    border-left: 2px solid #365a83;
-}
-
-QPushButton#nav:hover {
-    background: #202b3b;
-}
-
-QPushButton#nav[active="true"] {
-    background: #263b56;
-    border: 1px solid #365a83;
-    color: white;
-    font-weight: 700;
-}
-
-QLineEdit, QComboBox, QSpinBox, QTextEdit {
-    background: #1d2634;
-    border: 1px solid #3a485e;
-    border-radius: 7px;
-    padding: 8px;
-    color: #edf2f8;
-}
-
-QTableWidget {
-    background: #1b2431;
-    alternate-background-color: #202b3a;
-    gridline-color: #303d50;
-    border: 1px solid #303d50;
-    border-radius: 8px;
-    selection-background-color: #294c73;
-    selection-color: white;
-}
-
-QHeaderView::section {
-    background: #29374b;
-    color: #e8edf5;
-    padding: 9px 7px;
-    border: 0;
-    border-right: 1px solid #3a485c;
-    border-bottom: 1px solid #3a485c;
-    font-weight: 600;
-}
-
-QProgressBar {
-    background: #202938;
-    border: 1px solid #3a485e;
-    border-radius: 6px;
-    text-align: center;
-    color: white;
-    min-height: 16px;
-}
-
-QProgressBar::chunk {
-    background: #2878d0;
-    border-radius: 5px;
-}
-
-QStatusBar {
-    background: #111722;
-    color: #9aa8bd;
-}
+* { font-family: "Segoe UI"; font-size: 13px; }
+QMainWindow, QWidget { background: #0b1422; color: #eaf2fc; }
+QDialog { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #071321,stop:0.52 #102b49,stop:1 #071321); color:#f5f8fc; }
+QFrame#sidebar { background:#091626; border-right:1px solid #203b5a; }
+QLabel#brand { font-size:20px; font-weight:800; color:#ffffff; }
+QLabel#heading { font-size:25px; font-weight:800; color:#f4f8ff; }
+QLabel#muted { color:#91a7c1; }
+QLabel#metric { font-size:27px; font-weight:800; color:#f6f9ff; }
+QFrame#card { background:#14263b; border:1px solid #294563; border-radius:16px; }
+QFrame#topbar { background:#101f32; border:1px solid #263f5b; border-radius:13px; }
+QFrame#machineCard { background:#132943; border:1px solid #2c4e70; border-radius:18px; }
+QPushButton { background:#1b3049; border:1px solid #34516f; border-radius:10px; padding:10px 15px; color:#eaf2fc; }
+QPushButton:hover { background:#264563; border-color:#4b79a5; }
+QPushButton:pressed { background:#174f82; }
+QPushButton#primary { background:#1676cf; border:1px solid #3897eb; border-radius:10px; color:white; font-weight:800; }
+QPushButton#primary:hover { background:#258de8; }
+QPushButton#nav { text-align:left; padding:12px 14px; min-height:20px; background:transparent; border:1px solid transparent; border-radius:10px; color:#b5c6da; }
+QPushButton#nav[child="true"] { margin-left:18px; padding-left:22px; color:#8da9c7; border-left:2px solid #365f89; }
+QPushButton#nav:hover { background:#172b42; }
+QPushButton#nav[active="true"] { background:#173b60; border:1px solid #2b6598; color:white; font-weight:800; }
+QLineEdit,QComboBox,QSpinBox,QTextEdit { background:#101e30; border:1px solid #34506d; border-radius:9px; padding:9px 11px; color:#eef5ff; selection-background-color:#246aa6; }
+QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QTextEdit:focus { border:1px solid #3997e8; }
+QTableWidget { background:#101d2c; alternate-background-color:#142438; gridline-color:#263b52; border:1px solid #2b425b; border-radius:10px; selection-background-color:#24547e; selection-color:white; }
+QHeaderView::section { background:#1a3048; color:#eaf2fc; padding:10px 8px; border:0; border-right:1px solid #2c435d; border-bottom:1px solid #2c435d; font-weight:700; }
+QProgressBar { background:#142438; border:1px solid #34506d; border-radius:7px; text-align:center; color:white; min-height:17px; }
+QProgressBar::chunk { background:#2388df; border-radius:6px; }
+QStatusBar { background:#081321; color:#91a7c1; border-top:1px solid #20364e; }
+QCheckBox { spacing:8px; }
+QToolTip { background:#10243a; color:#f4f8ff; border:1px solid #3b6388; padding:6px; }
 """
-
 
 LIGHT_STYLE = """
-* {
-    font-family: "Segoe UI";
-    font-size: 13px;
-}
-
-QMainWindow, QWidget {
-    background: #f3f6fb;
-    color: #202b3a;
-}
-
-QDialog {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 #e8f0fa, stop:0.55 #f7f9fc, stop:1 #dce8f6);
-    color: #202b3a;
-}
-
-QFrame#sidebar {
-    background: #ffffff;
-    border-right: 1px solid #d8e2ef;
-}
-
-QLabel#brand {
-    font-size: 19px;
-    font-weight: 700;
-    color: #182334;
-}
-
-QLabel#heading {
-    font-size: 25px;
-    font-weight: 700;
-    color: #182334;
-}
-
-QLabel#muted {
-    color: #68778d;
-}
-
-QLabel#metric {
-    font-size: 25px;
-    font-weight: 700;
-    color: #182334;
-}
-
-QFrame#card {
-    background: #ffffff;
-    border: 1px solid #d8e2ef;
-    border-radius: 14px;
-}
-
-QPushButton {
-    background: #edf1f7;
-    border: 1px solid #d2dbe8;
-    border-radius: 8px;
-    padding: 10px 14px;
-    color: #243247;
-}
-
-QPushButton:hover {
-    background: #e1e9f4;
-}
-
-QPushButton#primary {
-    background: #2878d0;
-    border: 1px solid #2878d0;
-    color: white;
-    font-weight: 700;
-}
-
-QPushButton#nav {
-    text-align: left;
-    padding: 12px 14px;
-    min-height: 20px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    color: #46566c;
-}
-QPushButton#nav[child="true"] {
-    margin-left: 18px;
-    padding-left: 22px;
-    color: #6d819b;
-    border-left: 2px solid #b8d2ef;
-}
-
-QPushButton#nav:hover {
-    background: #f0f4f9;
-}
-
-QPushButton#nav[active="true"] {
-    background: #e6f0fc;
-    border: 1px solid #c9def6;
-    color: #175da5;
-    font-weight: 700;
-}
-
-QLineEdit, QComboBox, QSpinBox, QTextEdit {
-    background: white;
-    border: 1px solid #cbd5e2;
-    border-radius: 7px;
-    padding: 8px;
-    color: #202b3a;
-}
-
-QTableWidget {
-    background: white;
-    alternate-background-color: #f4f7fb;
-    gridline-color: #dce3ed;
-    border: 1px solid #dce3ed;
-    border-radius: 8px;
-    selection-background-color: #d9eaff;
-    selection-color: #182334;
-}
-
-QHeaderView::section {
-    background: #e8edf4;
-    color: #26364b;
-    padding: 9px 7px;
-    border: 0;
-    border-right: 1px solid #d6deea;
-    border-bottom: 1px solid #d6deea;
-    font-weight: 600;
-}
-
-QProgressBar {
-    background: #edf1f7;
-    border: 1px solid #d2dbe8;
-    border-radius: 6px;
-    text-align: center;
-}
-
-QProgressBar::chunk {
-    background: #2878d0;
-    border-radius: 5px;
-}
-
-QStatusBar {
-    background: white;
-    color: #68778d;
-}
+* { font-family:"Segoe UI"; font-size:13px; }
+QMainWindow,QWidget { background:#f2f6fb; color:#1b2b40; }
+QDialog { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #dce9f7,stop:0.5 #f7faff,stop:1 #d9e7f6); color:#1b2b40; }
+QFrame#sidebar { background:#ffffff; border-right:1px solid #d5e0ed; }
+QLabel#brand { font-size:20px; font-weight:800; color:#142943; }
+QLabel#heading { font-size:25px; font-weight:800; color:#142943; }
+QLabel#muted { color:#687d96; }
+QLabel#metric { font-size:27px; font-weight:800; color:#142943; }
+QFrame#card,QFrame#machineCard { background:#ffffff; border:1px solid #d5e0ed; border-radius:16px; }
+QFrame#topbar { background:#ffffff; border:1px solid #d5e0ed; border-radius:13px; }
+QPushButton { background:#edf3fa; border:1px solid #d1deec; border-radius:10px; padding:10px 15px; color:#203650; }
+QPushButton:hover { background:#e1edf9; border-color:#b6cde5; }
+QPushButton#primary { background:#1676cf; border:1px solid #1676cf; border-radius:10px; color:white; font-weight:800; }
+QPushButton#primary:hover { background:#258de8; }
+QPushButton#nav { text-align:left; padding:12px 14px; min-height:20px; background:transparent; border:1px solid transparent; border-radius:10px; color:#465d78; }
+QPushButton#nav[child="true"] { margin-left:18px; padding-left:22px; color:#7288a2; border-left:2px solid #c2d8ef; }
+QPushButton#nav:hover { background:#eff5fb; }
+QPushButton#nav[active="true"] { background:#e4f0fc; border:1px solid #c7def5; color:#125d9f; font-weight:800; }
+QLineEdit,QComboBox,QSpinBox,QTextEdit { background:white; border:1px solid #cbd9e8; border-radius:9px; padding:9px 11px; color:#1b2b40; }
+QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QTextEdit:focus { border:1px solid #2588df; }
+QTableWidget { background:white; alternate-background-color:#f3f7fc; gridline-color:#dce5ef; border:1px solid #d5e0ed; border-radius:10px; selection-background-color:#d8eaff; selection-color:#142943; }
+QHeaderView::section { background:#e8f0f8; color:#243b55; padding:10px 8px; border:0; border-right:1px solid #d5e0ed; border-bottom:1px solid #d5e0ed; font-weight:700; }
+QProgressBar { background:#edf3fa; border:1px solid #d1deec; border-radius:7px; text-align:center; min-height:17px; }
+QProgressBar::chunk { background:#2388df; border-radius:6px; }
+QStatusBar { background:#ffffff; color:#687d96; border-top:1px solid #d5e0ed; }
+QCheckBox { spacing:8px; }
+QToolTip { background:#ffffff; color:#1b2b40; border:1px solid #b9cde2; padding:6px; }
 """
-
 
 # ============================================================
 # TABLE HELPERS
@@ -2613,8 +2381,8 @@ class MainWindow(QMainWindow):
         """)
 
         logo.setFixedSize(
-            100 if large else 62,
-            75 if large else 58
+            112 if large else 62,
+            82 if large else 58
         )
 
         return logo
@@ -2626,147 +2394,112 @@ class MainWindow(QMainWindow):
     def create_machine_menu(self):
 
         page = QWidget()
-
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(48, 30, 48, 30)
+        layout.setContentsMargins(54, 34, 54, 28)
         layout.setSpacing(18)
 
-        top = QHBoxLayout()
-
-        top.addWidget(self.create_logo(True))
+        topbar = QFrame()
+        topbar.setObjectName("topbar")
+        top_layout = QHBoxLayout(topbar)
+        top_layout.setContentsMargins(22, 16, 22, 16)
+        top_layout.setSpacing(18)
+        top_layout.addWidget(self.create_logo(True))
 
         brand_layout = QVBoxLayout()
-
         brand = QLabel("SVOLog Analyzer")
-        brand.setStyleSheet(
-            "font-size: 30px; font-weight: 800;"
-        )
-
-        subtitle = QLabel(
-            "Система анализа и контроля оборудования"
-        )
-
+        brand.setStyleSheet("font-size:30px;font-weight:800;color:#f1f7ff;")
+        subtitle = QLabel("ЕДИНАЯ СИСТЕМА АНАЛИЗА И КОНТРОЛЯ ОБОРУДОВАНИЯ")
         subtitle.setObjectName("muted")
-
+        subtitle.setStyleSheet("font-size:10px;font-weight:700;letter-spacing:1px;")
         brand_layout.addWidget(brand)
         brand_layout.addWidget(subtitle)
+        top_layout.addLayout(brand_layout)
+        top_layout.addStretch()
 
-        top.addLayout(brand_layout)
-        top.addStretch()
+        profile = QFrame()
+        profile.setObjectName("card")
+        profile_layout = QVBoxLayout(profile)
+        profile_layout.setContentsMargins(14, 8, 14, 8)
+        profile_title = QLabel("АКТИВНЫЙ ПОЛЬЗОВАТЕЛЬ")
+        profile_title.setObjectName("muted")
+        profile_title.setStyleSheet("font-size:9px;font-weight:700;")
+        profile_name = QLabel(f"◉  {self.user['username']}")
+        profile_name.setStyleSheet("font-size:14px;font-weight:700;")
+        profile_layout.addWidget(profile_title)
+        profile_layout.addWidget(profile_name)
+        top_layout.addWidget(profile)
+        layout.addWidget(topbar)
 
-        user_label = QLabel(
-            f"Пользователь: {self.user['username']}"
-        )
-
-        user_label.setObjectName("muted")
-
-        top.addWidget(user_label)
-
-        layout.addLayout(top)
-
-        layout.addSpacing(15)
-
-        layout.addWidget(
-            self.make_heading("Главное меню")
-        )
-
-        description = QLabel(
-            "Выберите оборудование для перехода к его разделам."
-        )
-
+        intro_row = QHBoxLayout()
+        intro_text = QVBoxLayout()
+        eyebrow = QLabel("SVO  /  WORKSPACE")
+        eyebrow.setObjectName("muted")
+        eyebrow.setStyleSheet("font-size:10px;font-weight:800;letter-spacing:2px;")
+        intro_text.addWidget(eyebrow)
+        intro_text.addWidget(self.make_heading("Выбор оборудования"))
+        description = QLabel("Выберите рабочую станцию для перехода к инструментам анализа.")
         description.setObjectName("muted")
-
-        layout.addWidget(description)
-
+        intro_text.addWidget(description)
+        intro_row.addLayout(intro_text)
+        intro_row.addStretch()
         self.machine_search = QLineEdit()
-        self.machine_search.setPlaceholderText(
-            "Поиск оборудования..."
-        )
-
-        self.machine_search.textChanged.connect(
-            self.filter_machine_cards
-        )
-
-        layout.addWidget(self.machine_search)
+        self.machine_search.setPlaceholderText("⌕   Поиск оборудования...")
+        self.machine_search.setFixedWidth(290)
+        self.machine_search.setMinimumHeight(42)
+        self.machine_search.textChanged.connect(self.filter_machine_cards)
+        intro_row.addWidget(self.machine_search, 0, Qt.AlignmentFlag.AlignBottom)
+        layout.addLayout(intro_row)
 
         self.machine_grid = QGridLayout()
-        self.machine_grid.setSpacing(16)
-
+        self.machine_grid.setSpacing(18)
         self.machine_buttons = {}
-
+        descriptions = {
+            "XCT": "Рентгенотелевизионный интроскоп",
+            "EDTS": "Система обнаружения следов",
+            "EDX": "Рентгеновская дифракция",
+            "XCT100100Т": "Инспекционный комплекс",
+            "ASVL C": "Автоматизированный досмотр",
+            "ASVL B": "Автоматизированный досмотр",
+        }
         for index, machine in enumerate(MACHINES):
-
             if not user_has_machine(self.user, machine):
                 continue
-
-            # Emoji icons replace the old square glyph that could be missing
-            # in some Windows fonts. Equipment name remains readable regardless.
-            button = QPushButton(
-                f"{MACHINE_ICONS.get(machine, '🖥️')}\n\n{machine}\n\nОткрыть раздел"
+            card = QPushButton(
+                f"{MACHINE_ICONS.get(machine, '🖥️')}\n\n{machine}\n{descriptions.get(machine, 'Рабочее пространство оборудования')}\n\nОТКРЫТЬ РАЗДЕЛ   →"
             )
-
-            button.setMinimumHeight(155)
-            button.setStyleSheet("""
-                QPushButton {
-                    font-size: 18px;
-                    font-weight: 700;
-                    text-align: center;
-                    padding: 22px;
-                    border-radius: 16px;
-                    min-width: 190px;
+            card.setObjectName("machineCard")
+            card.setMinimumHeight(190)
+            card.setStyleSheet("""
+                QPushButton#machineCard {
+                    text-align:left; padding:22px; font-size:13px;
+                    font-weight:600; min-width:210px;
+                }
+                QPushButton#machineCard:hover {
+                    border:2px solid #328bd1; background:#1a3857;
                 }
             """)
-
-            button.clicked.connect(
-                lambda checked=False, name=machine:
-                self.open_machine(name)
-            )
-
-            self.machine_buttons[machine] = button
-
-            self.machine_grid.addWidget(
-                button,
-                index // 3,
-                index % 3
-            )
-
+            card.clicked.connect(lambda checked=False, name=machine: self.open_machine(name))
+            self.machine_buttons[machine] = card
+            self.machine_grid.addWidget(card, index // 3, index % 3)
         layout.addLayout(self.machine_grid)
-
         layout.addStretch()
 
-        bottom = QHBoxLayout()
-
+        bottom_card = QFrame()
+        bottom_card.setObjectName("topbar")
+        bottom = QHBoxLayout(bottom_card)
+        bottom.setContentsMargins(18, 10, 18, 10)
         if self.user["is_admin"]:
-
-            admin_button = QPushButton(
-                "⚙ Управление пользователями"
-            )
-
-            admin_button.clicked.connect(
-                self.open_user_management
-            )
-
+            admin_button = QPushButton("⚙  Управление пользователями")
+            admin_button.clicked.connect(self.open_user_management)
             bottom.addWidget(admin_button)
-
-        settings_button = QPushButton("Настройки")
-        settings_button.clicked.connect(
-            self.open_settings
-        )
-
+        settings_button = QPushButton("⚙  Настройки")
+        settings_button.clicked.connect(self.open_settings)
         bottom.addWidget(settings_button)
-
         bottom.addStretch()
-
-        version = QLabel(
-            f"Версия {APP_VERSION}"
-        )
-
-        version.setObjectName("muted")
-
-        bottom.addWidget(version)
-
-        layout.addLayout(bottom)
-
+        system = QLabel(f"●  СИСТЕМА ГОТОВА     Версия {APP_VERSION}")
+        system.setObjectName("muted")
+        bottom.addWidget(system)
+        layout.addWidget(bottom_card)
         return page
 
     def make_heading(self, text):
@@ -2828,92 +2561,107 @@ class MainWindow(QMainWindow):
     def create_xct_workspace(self):
 
         page = QWidget()
-
         main = QHBoxLayout(page)
         main.setContentsMargins(0, 0, 0, 0)
         main.setSpacing(0)
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(258)
-
+        sidebar.setFixedWidth(270)
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(16, 22, 16, 18)
+        side.setContentsMargins(18, 22, 18, 18)
         side.setSpacing(8)
 
-        brand = QLabel("SVOLog Analyzer")
+        logo_row = QHBoxLayout()
+        logo_row.addWidget(self.create_logo())
+        brand_col = QVBoxLayout()
+        brand = QLabel("SVOLog")
         brand.setObjectName("brand")
-        side.addWidget(brand)
+        subbrand = QLabel("ANALYZER")
+        subbrand.setObjectName("muted")
+        subbrand.setStyleSheet("font-size:9px;font-weight:800;letter-spacing:2px;")
+        brand_col.addWidget(brand)
+        brand_col.addWidget(subbrand)
+        logo_row.addLayout(brand_col)
+        logo_row.addStretch()
+        side.addLayout(logo_row)
 
-        subtitle = QLabel("ОБОРУДОВАНИЕ XCT")
-        subtitle.setObjectName("muted")
-        side.addWidget(subtitle)
+        equipment = QLabel("XCT  /  WORKSPACE")
+        equipment.setObjectName("muted")
+        equipment.setStyleSheet("font-size:10px;font-weight:800;letter-spacing:1.5px;")
+        side.addWidget(equipment)
+        side.addSpacing(14)
 
-        side.addSpacing(18)
-
-        back_button = QPushButton("←  Главное меню")
-        back_button.clicked.connect(
-            self.return_to_machine_menu
-        )
-
+        back_button = QPushButton("←   Все оборудование")
+        back_button.clicked.connect(self.return_to_machine_menu)
         side.addWidget(back_button)
+        side.addSpacing(16)
 
-        side.addSpacing(15)
+        section_label = QLabel("РАБОЧИЕ РАЗДЕЛЫ")
+        section_label.setObjectName("muted")
+        section_label.setStyleSheet("font-size:9px;font-weight:800;letter-spacing:1.5px;padding-left:8px;")
+        side.addWidget(section_label)
 
         self.pages = QStackedWidget()
         self.nav_buttons = []
-
         menu_items = [
-            ("⌂   Главная статистика", 0, False),
+            ("▦   Главная статистика", 0, False),
             ("▤   Вся информация", 1, False),
             ("◈   RCC", 2, False),
             ("◎   EVALUATION", 3, False),
-            ("   └  СТ", 4, True),
-            ("AI   SVO AI", 5, False),
+            ("   └   СТ", 4, True),
+            ("✦   SVO AI", 5, False),
             ("⚙   Настройки", 6, False),
         ]
-
         for title, index, is_child in menu_items:
-
             button = QPushButton(title)
             button.setObjectName("nav")
             button.setProperty("child", is_child)
-
-            button.clicked.connect(
-                lambda checked=False, i=index:
-                self.navigate(i)
-            )
-
+            button.clicked.connect(lambda checked=False, i=index: self.navigate(i))
             side.addWidget(button)
             self.nav_buttons.append(button)
 
         side.addStretch()
-
         if self.user["is_admin"]:
-
-            admin_button = QPushButton(
-                "Пользователи"
-            )
-
-            admin_button.clicked.connect(
-                self.open_user_management
-            )
-
+            admin_button = QPushButton("♙   Пользователи и доступ")
+            admin_button.clicked.connect(self.open_user_management)
             side.addWidget(admin_button)
 
-        username = QLabel(
-            f"Вход: {self.user['username']}"
-        )
-
-        username.setObjectName("muted")
-        side.addWidget(username)
-
-        version = QLabel(f"Версия {APP_VERSION}")
+        profile = QFrame()
+        profile.setObjectName("card")
+        profile_layout = QVBoxLayout(profile)
+        profile_layout.setContentsMargins(12, 10, 12, 10)
+        profile_layout.addWidget(QLabel("ТЕКУЩАЯ СЕССИЯ"))
+        username = QLabel(f"◉  {self.user['username']}")
+        username.setStyleSheet("font-weight:700;")
+        profile_layout.addWidget(username)
+        version = QLabel(f"SVOLog Analyzer  •  {APP_VERSION}")
         version.setObjectName("muted")
-        side.addWidget(version)
+        profile_layout.addWidget(version)
+        side.addWidget(profile)
+
+        content = QWidget()
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(24, 18, 24, 14)
+        content_layout.setSpacing(14)
+
+        topbar = QFrame()
+        topbar.setObjectName("topbar")
+        top_layout = QHBoxLayout(topbar)
+        top_layout.setContentsMargins(18, 10, 18, 10)
+        crumb = QLabel("SVO  /  XCT  /  АНАЛИТИКА")
+        crumb.setObjectName("muted")
+        crumb.setStyleSheet("font-size:10px;font-weight:800;letter-spacing:1.3px;")
+        top_layout.addWidget(crumb)
+        top_layout.addStretch()
+        self.workspace_user = QLabel(f"Пользователь: {self.user['username']}")
+        self.workspace_user.setStyleSheet("font-weight:700;")
+        top_layout.addWidget(self.workspace_user)
+        content_layout.addWidget(topbar)
+        content_layout.addWidget(self.pages, 1)
 
         main.addWidget(sidebar)
-        main.addWidget(self.pages, 1)
+        main.addWidget(content, 1)
 
         self.pages.addWidget(self.create_home())
         self.pages.addWidget(self.create_baggage())
@@ -2922,9 +2670,7 @@ class MainWindow(QMainWindow):
         self.pages.addWidget(self.create_st())
         self.pages.addWidget(self.create_ai())
         self.pages.addWidget(self.create_settings())
-
         self.navigate(0)
-
         return page
 
     def navigate(self, index):
