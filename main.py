@@ -2399,7 +2399,7 @@ class MainWindow(QMainWindow):
         )
 
         self.dark_theme = self.settings.value(
-            "dark_theme",
+            "dark_theme_v111",
             False,
             type=bool
         )
@@ -2781,7 +2781,7 @@ class MainWindow(QMainWindow):
 
     def toggle_theme(self):
         self.dark_theme = not self.dark_theme
-        self.settings.setValue("dark_theme", self.dark_theme)
+        self.settings.setValue("dark_theme_v111", self.dark_theme)
         self.apply_theme()
 
     def load_recent_runs(self):
@@ -3310,7 +3310,7 @@ class MainWindow(QMainWindow):
         self.dark_theme = enabled
 
         self.settings.setValue(
-            "dark_theme",
+            "dark_theme_v111",
             enabled
         )
 
