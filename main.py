@@ -30,7 +30,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -2400,7 +2400,7 @@ class MainWindow(QMainWindow):
 
         self.dark_theme = self.settings.value(
             "dark_theme",
-            True,
+            False,
             type=bool
         )
 
@@ -2477,7 +2477,10 @@ class MainWindow(QMainWindow):
 
     def create_machine_menu(self):
 
-        page = AirportBackgroundWidget()
+        # Main equipment menu follows design_reference6: a clean,
+        # light workspace. The airport artwork is reserved for login
+        # and the XCT dashboard (design_reference8 / design_reference7).
+        page = QWidget()
         page.setObjectName("machinePage")
         root = QHBoxLayout(page)
         root.setContentsMargins(0, 0, 0, 0)
