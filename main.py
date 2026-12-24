@@ -30,7 +30,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.2.0"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -351,7 +351,20 @@ class LoginDialog(QDialog):
         self.user = None
 
         self.setWindowTitle("Вход — SVOLog Analyzer")
-        self.setFixedSize(1440, 900)
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            available = screen.availableGeometry()
+            width = min(1440, max(980, available.width()))
+            height = min(900, max(640, available.height()))
+            self.resize(width, height)
+            self.move(
+                available.center().x() - width // 2,
+                available.center().y() - height // 2
+            )
+        else:
+            self.resize(1280, 800)
+
+        self.setMinimumSize(980, 640)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
         if ICON_PATH.exists():
@@ -1950,6 +1963,7 @@ DARK_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
 QMainWindow, QWidget { background: #08172e; color: #eef5ff; }
 QWidget#machinePage, QWidget#dashboardPage { background: #091a34; }
+QWidget#machineContent { background: transparent; }
 QLabel { background: transparent; border: 0; }
 QToolTip { background: #142b4c; color: #fff; border: 1px solid #3b75b3; padding: 7px; }
 QFrame#sidebar, QFrame#machineSidebar { background: #0b1c38; border-right: 1px solid #24518a; }
@@ -1990,6 +2004,7 @@ LIGHT_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
 QMainWindow, QWidget { background: #edf4fc; color: #203650; }
 QWidget#machinePage, QWidget#dashboardPage { background: #eaf2fb; }
+QWidget#machineContent { background: transparent; }
 QLabel { background: transparent; border: 0; }
 QToolTip { background: white; color: #1c2c42; border: 1px solid #b9cde2; padding: 7px; }
 QFrame#sidebar, QFrame#machineSidebar { background: #102e4d; border-right: 1px solid #315779; }
@@ -2399,8 +2414,8 @@ class MainWindow(QMainWindow):
         )
 
         self.dark_theme = self.settings.value(
-            "dark_theme_v111",
-            False,
+            "dark_theme_v120",
+            self.settings.value("dark_theme_v111", True, type=bool),
             type=bool
         )
 
@@ -2480,7 +2495,7 @@ class MainWindow(QMainWindow):
         # Main equipment menu follows design_reference6: a clean,
         # light workspace. The airport artwork is reserved for login
         # and the XCT dashboard (design_reference8 / design_reference7).
-        page = QWidget()
+        page = AirportBackgroundWidget()
         page.setObjectName("machinePage")
         root = QHBoxLayout(page)
         root.setContentsMargins(0, 0, 0, 0)
@@ -2570,7 +2585,8 @@ class MainWindow(QMainWindow):
         self.machine_grid.setVerticalSpacing(18)
         self.machine_buttons = {}
 
-        for index, machine in enumerate(MACHINES):
+        visible_index = 0
+        for machine in MACHINES:
             if not user_has_machine(self.user, machine):
                 continue
             icon = MACHINE_ICONS.get(machine, "▣")
@@ -2583,8 +2599,11 @@ class MainWindow(QMainWindow):
                 lambda checked=False, name=machine: self.open_machine(name)
             )
             self.machine_buttons[machine] = button
-            self.machine_grid.addWidget(button, index // 3, index % 3)
-            self.machine_grid.setColumnStretch(index % 3, 1)
+            row = visible_index // 3
+            column = visible_index % 3
+            self.machine_grid.addWidget(button, row, column)
+            self.machine_grid.setColumnStretch(column, 1)
+            visible_index += 1
 
         layout.addLayout(self.machine_grid)
         layout.addStretch()
@@ -2781,7 +2800,7 @@ class MainWindow(QMainWindow):
 
     def toggle_theme(self):
         self.dark_theme = not self.dark_theme
-        self.settings.setValue("dark_theme_v111", self.dark_theme)
+        self.settings.setValue("dark_theme_v120", self.dark_theme)
         self.apply_theme()
 
     def load_recent_runs(self):
@@ -3310,7 +3329,7 @@ class MainWindow(QMainWindow):
         self.dark_theme = enabled
 
         self.settings.setValue(
-            "dark_theme_v111",
+            "dark_theme_v120",
             enabled
         )
 
