@@ -1862,6 +1862,7 @@ class Analyzer:
                 "bag_id": key,
                 "status": "Не определён",
                 "final_error": "—",
+                "final_error_source": "Не найдено",
 
                 "attempts": 0,
 
@@ -2042,6 +2043,23 @@ class Analyzer:
 
                 if candidates:
                     bag["final_error"] = candidates[-1][1]
+                    bag["final_error_source"] = "Set ber"
+                else:
+                    linked_errors = [
+                        event
+                        for index, event in enumerate(bag["events"])
+                        if event["is_error"]
+                        and (
+                            last_status_index is None
+                            or index <= last_status_index
+                        )
+                    ]
+
+                    if linked_errors:
+                        bag["final_error"] = normalize_error(
+                            linked_errors[-1]["text"]
+                        )
+                        bag["final_error_source"] = "Связанная ERROR-строка"
 
             bag["evaluation_error"] = (
                 bag["status"] == "1N2N"
@@ -2543,6 +2561,8 @@ class BagHistoryDialog(QDialog):
             + (", ".join(oid_values) or "—")
             + "\nКонечная ошибка: "
             + bag.get("final_error", "—")
+            + "\nИсточник причины: "
+            + bag.get("final_error_source", "Не найдено")
         )
 
         info_layout.addWidget(identity)
@@ -3866,7 +3886,13 @@ class MainWindow(QMainWindow):
             for col, value in enumerate(values):
 
                 item = QTableWidgetItem(value)
-                item.setToolTip(value)
+                if col == 2:
+                    item.setToolTip(
+                        value + "\nИсточник: "
+                        + bag.get("final_error_source", "Не найдено")
+                    )
+                else:
+                    item.setToolTip(value)
 
                 item.setTextAlignment(
                     Qt.AlignmentFlag.AlignLeft |
