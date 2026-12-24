@@ -364,6 +364,72 @@ class AirportBackgroundWidget(QWidget):
             painter.fillRect(self.rect(), QColor("#08172e"))
         painter.fillRect(self.rect(), QColor(4, 15, 32, 150))
 
+class MachineIconWidget(QWidget):
+
+    def __init__(self, machine, parent=None):
+        super().__init__(parent)
+        self.machine = machine
+        self.setFixedSize(76, 68)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+
+    def paintEvent(self, event):
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        painter.setPen(QPen(
+            QColor("#EAF5FF"),
+            2.8,
+            Qt.PenCapStyle.RoundCap,
+            Qt.PenJoinStyle.RoundJoin
+        ))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+        if self.machine == "XCT":
+            painter.drawRoundedRect(QRectF(13, 13, 48, 34), 5, 5)
+            painter.drawLine(18, 20, 56, 20)
+            painter.drawLine(20, 47, 20, 54)
+            painter.drawLine(54, 47, 54, 54)
+            painter.drawLine(13, 54, 61, 54)
+            painter.drawLine(24, 28, 24, 38)
+            painter.drawLine(32, 28, 32, 38)
+            painter.drawLine(40, 28, 40, 38)
+
+        elif self.machine == "EDTS":
+            painter.drawRoundedRect(QRectF(11, 10, 54, 38), 5, 5)
+            painter.drawLine(38, 48, 38, 57)
+            painter.drawLine(26, 58, 50, 58)
+            painter.drawEllipse(QRectF(29, 21, 18, 18))
+
+        elif self.machine == "EDX":
+            painter.drawEllipse(QRectF(23, 18, 30, 30))
+            painter.drawEllipse(QRectF(32, 27, 12, 12))
+            for angle in range(0, 360, 45):
+                import math
+                rad = math.radians(angle)
+                x1 = 38 + 17 * math.cos(rad)
+                y1 = 33 + 17 * math.sin(rad)
+                x2 = 38 + 24 * math.cos(rad)
+                y2 = 33 + 24 * math.sin(rad)
+                painter.drawLine(int(x1), int(y1), int(x2), int(y2))
+
+        elif self.machine == "XCT100100Т":
+            x = 14
+            widths = [2, 4, 2, 1, 4, 2, 3, 1, 4, 2, 1, 3, 2, 4, 1]
+            for width in widths:
+                painter.drawLine(x, 13, x, 55)
+                x += width + 2
+
+        else:
+            painter.drawRoundedRect(QRectF(12, 17, 52, 34), 8, 8)
+            painter.drawRoundedRect(QRectF(19, 11, 19, 8), 3, 3)
+            painter.drawEllipse(QRectF(29, 22, 20, 20))
+            painter.drawEllipse(QRectF(35, 28, 8, 8))
+            painter.drawLine(54, 24, 61, 19)
+            painter.drawLine(54, 43, 61, 48)
+
+        painter.end()
+
+
 # ============================================================
 # LOGIN DIALOG
 # ============================================================
@@ -2134,6 +2200,7 @@ QPushButton#primary { background: #0878e8; border: 1px solid #279bff; border-rad
 QPushButton#primary:hover { background: #168df8; }
 QPushButton#machineCard { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #1b4778, stop:1 #11294b); border: 1px solid #32639a; border-radius: 14px; color: #f7fbff; font-size: 20px; font-weight: 850; padding: 20px; }
 QPushButton#machineCard:hover { background: #20558e; border: 2px solid #24baff; }
+QLabel#machineCardLabel { background: transparent; color: #f7fbff; font-size: 19px; font-weight: 850; }
 QPushButton#nav { text-align: left; padding: 11px 12px; min-height: 22px; background: transparent; border: 1px solid transparent; border-radius: 8px; color: #c1d2e8; font-weight: 650; }
 QPushButton#nav[child="true"] { margin-left: 14px; padding-left: 18px; color: #9fb9d8; border-left: 2px solid #315a7d; }
 QPushButton#nav:hover { background: #173a64; color: white; }
@@ -2172,6 +2239,7 @@ QPushButton:hover { background: #e0effb; border-color: #83b8e2; }
 QPushButton#primary { background: #147ed0; border: 1px solid #147ed0; border-radius: 9px; color: white; font-weight: 850; padding: 10px 18px; }
 QPushButton#machineCard { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #ffffff, stop:1 #e4f1fc); border: 1px solid #c6dced; border-radius: 14px; color: #1b3552; font-size: 20px; font-weight: 850; padding: 20px; }
 QPushButton#machineCard:hover { background: #e7f4ff; border: 2px solid #4297d6; }
+QLabel#machineCardLabel { background: transparent; color: #1b3552; font-size: 19px; font-weight: 850; }
 QPushButton#nav { text-align: left; padding: 11px 12px; min-height: 22px; background: transparent; border: 1px solid transparent; border-radius: 8px; color: #d4e4f5; font-weight: 650; }
 QPushButton#nav[child="true"] { margin-left: 14px; padding-left: 18px; color: #a9c2dc; border-left: 2px solid #6688aa; }
 QPushButton#nav:hover { background: #1a3b5f; color: white; }
@@ -2739,11 +2807,34 @@ class MainWindow(QMainWindow):
             if not user_has_machine(self.user, machine):
                 continue
             icon = MACHINE_ICONS.get(machine, "▣")
-            button = QPushButton(f"{icon}\n\n{machine}")
+            button = QPushButton()
             button.setObjectName("machineCard")
+            button.setToolTip(machine)
+            button.setAccessibleName(machine)
             button.setMinimumHeight(174)
             button.setMinimumWidth(190)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
+
+            button_layout = QVBoxLayout(button)
+            button_layout.setContentsMargins(12, 12, 12, 12)
+            button_layout.setSpacing(10)
+
+            icon_widget = MachineIconWidget(machine, button)
+            button_layout.addWidget(
+                icon_widget,
+                0,
+                Qt.AlignmentFlag.AlignHCenter
+            )
+
+            machine_label = QLabel(machine)
+            machine_label.setObjectName("machineCardLabel")
+            machine_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            button_layout.addWidget(
+                machine_label,
+                0,
+                Qt.AlignmentFlag.AlignHCenter
+            )
+
             button.clicked.connect(
                 lambda checked=False, name=machine: self.open_machine(name)
             )
