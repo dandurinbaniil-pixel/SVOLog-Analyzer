@@ -11,6 +11,7 @@ from main import (
     MACHINES,
     MachineIconWidget,
     MainWindow,
+    STATUS_COLORS,
     authenticate_user,
     create_initial_admin,
     database_has_users,
@@ -31,6 +32,18 @@ class ParserContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+
+    def test_baggage_status_color_legend(self):
+        expected = {
+            "1A2A": "#22c55e",
+            "1N2N": "#ef4444",
+            "1T2T": "#f97316",
+            "1T2N": "#a855f7",
+            "1A2T": "#a855f7",
+            "1A2R": "#f97316",
+        }
+        for status, color in expected.items():
+            self.assertEqual(STATUS_COLORS[status].name(), color)
 
     def test_equipment_vector_icons_render(self):
         for machine in MACHINES:
