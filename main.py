@@ -2,6 +2,7 @@ import sys
 import re
 import gzip
 import hashlib
+import math
 import sqlite3
 import traceback
 import secrets
@@ -379,6 +380,7 @@ class MachineIconWidget(QWidget):
         painter.setPen(QPen(
             QColor("#EAF5FF"),
             2.8,
+            Qt.PenStyle.SolidLine,
             Qt.PenCapStyle.RoundCap,
             Qt.PenJoinStyle.RoundJoin
         ))
@@ -404,7 +406,6 @@ class MachineIconWidget(QWidget):
             painter.drawEllipse(QRectF(23, 18, 30, 30))
             painter.drawEllipse(QRectF(32, 27, 12, 12))
             for angle in range(0, 360, 45):
-                import math
                 rad = math.radians(angle)
                 x1 = 38 + 17 * math.cos(rad)
                 y1 = 33 + 17 * math.sin(rad)
