@@ -46,3 +46,6 @@ The Windows GitHub Actions workflow runs the same parser regression tests on pus
 ## First launch and administrator security
 
 On a new database, the application opens a first-run setup dialog and asks you to create a personal administrator account. The application no longer creates a public, hard-coded default password. Existing user databases are preserved; do not delete `svolog.db` when updating.
+
+
+For installations upgraded from older releases, existing accounts are intentionally left unchanged. If an administrator password was never changed from an earlier default, update it in **Пользователи** after signing in.
