@@ -2692,30 +2692,33 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(258)
+        sidebar.setFixedWidth(180)
 
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(16, 22, 16, 18)
-        side.setSpacing(8)
+        side.setContentsMargins(10, 14, 10, 12)
+        side.setSpacing(7)
 
+        side.addWidget(self.create_logo(False), 0, Qt.AlignmentFlag.AlignLeft)
         brand = QLabel("SVOLog Analyzer")
         brand.setObjectName("brand")
+        brand.setStyleSheet("font-size: 14px;")
         side.addWidget(brand)
 
-        subtitle = QLabel("ОБОРУДОВАНИЕ XCT")
-        subtitle.setObjectName("muted")
-        side.addWidget(subtitle)
-
-        side.addSpacing(18)
-
-        back_button = QPushButton("←  Главное меню")
-        back_button.clicked.connect(
-            self.return_to_machine_menu
+        profile = QFrame()
+        profile.setStyleSheet(
+            "QFrame { background: rgba(72, 123, 184, 0.18); "
+            "border: 1px solid rgba(135, 178, 225, 0.22); border-radius: 9px; }"
         )
-
-        side.addWidget(back_button)
-
-        side.addSpacing(15)
+        profile_layout = QVBoxLayout(profile)
+        profile_layout.setContentsMargins(8, 8, 8, 8)
+        profile_name = QLabel("●  " + self.user["username"])
+        profile_name.setStyleSheet("font-weight: 700; color: white;")
+        profile_role = QLabel("Администратор" if self.user["is_admin"] else "Пользователь")
+        profile_role.setObjectName("muted")
+        profile_layout.addWidget(profile_name)
+        profile_layout.addWidget(profile_role)
+        side.addWidget(profile)
+        side.addSpacing(8)
 
         self.pages = QStackedWidget()
         self.nav_buttons = []
@@ -2764,6 +2767,11 @@ class MainWindow(QMainWindow):
 
         username.setObjectName("muted")
         side.addWidget(username)
+
+        back_button = QPushButton("←  Назад в меню")
+        back_button.setObjectName("nav")
+        back_button.clicked.connect(self.return_to_machine_menu)
+        side.addWidget(back_button)
 
         version = QLabel(f"Версия {APP_VERSION}")
         version.setObjectName("muted")
