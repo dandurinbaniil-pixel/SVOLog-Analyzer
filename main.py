@@ -9,11 +9,12 @@ from pathlib import Path
 from datetime import datetime
 from collections import Counter, defaultdict
 
-from PySide6.QtCore import Qt, QSettings, QThread, Signal, QTimer
+from PySide6.QtCore import Qt, QSettings, QThread, Signal, QTimer, QRectF
 from PySide6.QtGui import (
     QFont, QIcon, QColor, QTextCursor, QTextCharFormat,
     QPainter, QPen, QLinearGradient
 )
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QFileDialog, QTableWidget, QTableWidgetItem,
@@ -29,10 +30,11 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
+BACKGROUND_PATH = Path(__file__).with_name("assets") / "airport_background.svg"
 
 MACHINES = [
     "XCT",
@@ -334,7 +336,7 @@ class LoginDialog(QDialog):
         self.user = None
 
         self.setWindowTitle("Вход — SVOLog Analyzer")
-        self.setFixedSize(980, 650)
+        self.setFixedSize(1120, 740)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
         if ICON_PATH.exists():
@@ -365,9 +367,9 @@ class LoginDialog(QDialog):
 
         panel = QFrame()
         panel.setObjectName("loginPanel")
-        panel.setFixedWidth(410)
+        panel.setFixedWidth(440)
         layout = QVBoxLayout(panel)
-        layout.setContentsMargins(38, 28, 38, 26)
+        layout.setContentsMargins(42, 34, 42, 30)
         layout.setSpacing(13)
 
         root_layout.addWidget(panel, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -449,91 +451,24 @@ class LoginDialog(QDialog):
         layout.addWidget(footer)
 
     def paintEvent(self, event):
+
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        rect = self.rect()
-        sky = QLinearGradient(0, 0, self.width(), self.height())
-        sky.setColorAt(0.0, QColor("#06152d"))
-        sky.setColorAt(0.48, QColor("#174675"))
-        sky.setColorAt(1.0, QColor("#07172e"))
-        painter.fillRect(rect, sky)
+        if BACKGROUND_PATH.exists():
+            renderer = QSvgRenderer(str(BACKGROUND_PATH))
+            if renderer.isValid():
+                renderer.render(painter, QRectF(self.rect()))
+            else:
+                painter.fillRect(self.rect(), QColor("#08172b"))
+        else:
+            painter.fillRect(self.rect(), QColor("#08172b"))
 
-        # Panoramic airport windows and distant apron.
+        painter.fillRect(self.rect(), QColor(3, 13, 27, 105))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(13, 37, 64, 210))
-        painter.drawRect(0, 0, self.width(), int(self.height() * 0.56))
-        painter.setPen(QPen(QColor(118, 174, 221, 90), 2))
-        for x in range(25, self.width(), 115):
-            painter.drawLine(x, 20, x, int(self.height() * 0.55))
-        painter.drawLine(0, int(self.height() * 0.55),
-                         self.width(), int(self.height() * 0.55))
-        painter.setPen(QPen(QColor(170, 207, 238, 70), 2))
-        for y in (95, 190, 285):
-            painter.drawLine(0, y, self.width(), y)
-
-        # Distant aircraft silhouette outside the terminal.
-        painter.setPen(QPen(QColor(7, 19, 34, 185), 9, Qt.PenStyle.SolidLine,
-                            Qt.PenCapStyle.RoundCap))
-        painter.drawLine(95, 330, 330, 330)
-        painter.drawLine(205, 330, 258, 285)
-        painter.drawLine(205, 330, 265, 365)
-        painter.drawLine(285, 330, 315, 310)
-        painter.setPen(QPen(QColor(7, 19, 34, 185), 5))
-        painter.drawLine(105, 330, 82, 316)
-
-        # Floor reflections.
-        floor = QLinearGradient(0, int(self.height() * 0.54), 0, self.height())
-        floor.setColorAt(0, QColor(22, 62, 101, 190))
-        floor.setColorAt(1, QColor(3, 13, 29, 250))
-        painter.fillRect(0, int(self.height() * 0.55),
-                         self.width(), int(self.height() * 0.45), floor)
-        painter.setPen(QPen(QColor(93, 161, 220, 45), 1))
-        for x in range(-300, self.width() + 300, 150):
-            painter.drawLine(self.width() // 2, int(self.height() * 0.56),
-                             x, self.height())
-        for y in range(420, self.height(), 48):
-            painter.drawLine(0, y, self.width(), y)
-
-        # X-ray baggage scanner and conveyor on the right.
-        sx = self.width() - 300
-        sy = 260
-        painter.setPen(QPen(QColor(105, 164, 215, 180), 3))
-        painter.setBrush(QColor(13, 34, 58, 235))
-        painter.drawRoundedRect(sx, sy, 245, 225, 16, 16)
-        painter.setPen(QPen(QColor(48, 104, 158, 190), 2))
-        painter.drawRect(sx + 28, sy + 35, 188, 118)
-        painter.setBrush(QColor(2, 10, 23, 235))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.drawRect(sx + 44, sy + 48, 156, 91)
-        painter.setPen(QPen(QColor(34, 144, 255, 170), 2))
-        painter.drawRoundedRect(sx + 60, sy + 62, 118, 63, 8, 8)
-        painter.drawLine(sx + 78, sy + 93, sx + 160, sy + 93)
-        painter.drawLine(sx + 119, sy + 72, sx + 119, sy + 115)
-
-        painter.setPen(QPen(QColor(91, 150, 203, 210), 7))
-        painter.drawLine(sx - 185, sy + 218, sx + 35, sy + 218)
-        painter.drawLine(sx - 185, sy + 218, sx - 145, sy + 248)
-        painter.drawLine(sx + 35, sy + 218, sx + 70, sy + 248)
-        painter.setPen(QPen(QColor(35, 86, 137, 210), 2))
-        for x in range(sx - 170, sx + 40, 18):
-            painter.drawLine(x, sy + 220, x + 24, sy + 244)
-
-        # Suitcases on the belt.
-        for bx, by, bw, bh in ((sx - 125, sy + 170, 74, 48),
-                               (sx - 28, sy + 158, 68, 55)):
-            painter.setBrush(QColor(17, 47, 80, 245))
-            painter.setPen(QPen(QColor(120, 177, 225, 210), 2))
-            painter.drawRoundedRect(bx, by, bw, bh, 8, 8)
-            painter.drawArc(bx + bw // 3, by - 9, bw // 3, 18, 0, 180 * 16)
-            painter.setPen(QPen(QColor(104, 164, 215, 130), 2))
-            painter.drawLine(bx + 12, by + 10, bx + 12, by + bh - 9)
-
-        vignette = QLinearGradient(0, 0, self.width(), 0)
-        vignette.setColorAt(0, QColor(2, 9, 22, 95))
-        vignette.setColorAt(0.5, QColor(2, 9, 22, 15))
-        vignette.setColorAt(1, QColor(2, 9, 22, 105))
-        painter.fillRect(rect, vignette)
+        painter.setBrush(QColor(34, 150, 231, 24))
+        painter.drawEllipse(-180, 400, 650, 420)
+        painter.drawEllipse(760, -220, 650, 420)
         painter.end()
 
     def try_login(self):
@@ -1996,167 +1931,72 @@ class AnalysisWorker(QThread):
 # ============================================================
 
 DARK_STYLE = """
-* {
-    font-family: "Segoe UI";
-    font-size: 13px;
-}
-QMainWindow, QWidget {
-    background: #0b1730;
-    color: #eaf2ff;
-}
+* { font-family: "Segoe UI"; font-size: 13px; }
+QMainWindow, QWidget { background: #0b1424; color: #e8f0fb; }
 QLabel { background: transparent; border: 0; }
-QToolTip { background: #102b50; color: #f4f8ff; border: 1px solid #3d6c9e; padding: 6px; }
-QDialog {
-    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-        stop:0 #07152d, stop:0.55 #12315b, stop:1 #07142a);
-    color: #f4f8ff;
-}
-QFrame#sidebar, QFrame#machineSidebar {
-    background: #091a36;
-    border-right: 1px solid #24446f;
-}
-QLabel#brand { font-size: 19px; font-weight: 800; color: #ffffff; }
-QLabel#heading { font-size: 25px; font-weight: 800; color: #f5f8ff; }
-QLabel#muted { color: #9db4d4; }
-QLabel#metric { font-size: 27px; font-weight: 800; color: #ffffff; }
-QLabel#sectionTitle { font-size: 19px; font-weight: 800; color: #f5f8ff; }
-QLabel#cardIcon { background: #173d6b; border: 1px solid #2b659f; border-radius: 12px; color: #65b5ff; font-size: 25px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
-QFrame#card, QFrame#machineCard {
-    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
-        stop:0 #1b355b, stop:1 #142947);
-    border: 1px solid #2b4d79;
-    border-radius: 12px;
-}
-QFrame#machineCard { border-radius: 15px; }
-QPushButton {
-    background: #1b3152;
-    border: 1px solid #31527c;
-    border-radius: 8px;
-    padding: 10px 14px;
-    color: #edf5ff;
-}
-QPushButton:hover { background: #254875; border-color: #3c9bff; }
-QPushButton:pressed { background: #176bc0; }
-QPushButton#primary {
-    background: #0878e8; border: 1px solid #2495ff;
-    border-radius: 9px; color: white; font-weight: 800;
-}
-QPushButton#primary:hover { background: #168cff; }
-QPushButton#nav {
-    text-align: left; padding: 12px 14px; min-height: 20px;
-    background: transparent; border: 1px solid transparent;
-    border-radius: 8px; color: #b7c9e2;
-}
-QPushButton#nav[child="true"] {
-    margin-left: 18px; padding-left: 22px; color: #91acd0;
-    border-left: 2px solid #365a83;
-}
-QPushButton#nav:hover { background: #142c4e; }
-QPushButton#nav[active="true"] {
-    background: #174b88; border: 1px solid #2478c9;
-    color: white; font-weight: 800;
-}
-QLineEdit, QComboBox, QSpinBox, QTextEdit {
-    background: #102644; border: 1px solid #31527a;
-    border-radius: 8px; padding: 9px; color: #f0f6ff;
-    selection-background-color: #176bc0;
-}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus {
-    border: 1px solid #2695ff;
-}
-QTableWidget {
-    background: #10233f; alternate-background-color: #142b4b;
-    gridline-color: #254267; border: 1px solid #2b4b72;
-    border-radius: 9px; selection-background-color: #24568b;
-    selection-color: white;
-}
-QHeaderView::section {
-    background: #1a365d; color: #eaf3ff; padding: 10px 8px;
-    border: 0; border-right: 1px solid #2c4d75;
-    border-bottom: 1px solid #2c4d75; font-weight: 700;
-}
-QProgressBar {
-    background: #142b49; border: 1px solid #31527a;
-    border-radius: 6px; text-align: center; color: white; min-height: 16px;
-}
-QProgressBar::chunk { background: #168cff; border-radius: 5px; }
-QStatusBar { background: #08172d; color: #9db4d4; }
-QCheckBox { spacing: 8px; }
+QToolTip { background: #14253d; color: #f5f8ff; border: 1px solid #355477; padding: 7px; }
+QFrame#sidebar, QFrame#machineSidebar { background: #0a1729; border-right: 1px solid #1e3551; }
+QLabel#brand { font-size: 20px; font-weight: 800; color: white; }
+QLabel#heading { font-size: 27px; font-weight: 800; color: #f4f8ff; }
+QLabel#muted { color: #91a5bf; }
+QLabel#metric { font-size: 28px; font-weight: 800; color: #f7fbff; }
+QLabel#sectionTitle { font-size: 19px; font-weight: 800; color: #f4f8ff; }
+QLabel#cardIcon { background: #152f4c; border: 1px solid #254d73; border-radius: 13px; color: #6bc0ff; font-size: 25px; font-weight: 800; min-width: 50px; max-width: 50px; min-height: 50px; max-height: 50px; }
+QFrame#card, QFrame#machineCard { background: #121f32; border: 1px solid #243b56; border-radius: 15px; }
+QFrame#card:hover { border-color: #37658e; }
+QPushButton { background: #172941; border: 1px solid #2a4564; border-radius: 9px; padding: 10px 15px; color: #e9f2fc; }
+QPushButton:hover { background: #203b5b; border-color: #438ac4; }
+QPushButton:pressed { background: #174e7e; }
+QPushButton#primary { background: #147ed0; border: 1px solid #329ce9; border-radius: 10px; color: white; font-weight: 800; padding: 11px 18px; }
+QPushButton#primary:hover { background: #2396eb; }
+QPushButton#machineCard { background: #152a43; border: 1px solid #2c4a6b; border-radius: 18px; color: #f4f8ff; font-size: 20px; font-weight: 800; padding: 24px; }
+QPushButton#machineCard:hover { background: #1b3d60; border: 2px solid #43a9f5; }
+QPushButton#nav { text-align: left; padding: 13px 15px; min-height: 22px; background: transparent; border: 1px solid transparent; border-radius: 9px; color: #a9bad0; }
+QPushButton#nav[child="true"] { margin-left: 18px; padding-left: 22px; color: #8fa9c5; border-left: 2px solid #31516f; }
+QPushButton#nav:hover { background: #142a43; color: white; }
+QPushButton#nav[active="true"] { background: #153d62; border: 1px solid #286a9e; color: white; font-weight: 800; }
+QLineEdit, QComboBox, QSpinBox, QTextEdit { background: #0e1c2e; border: 1px solid #2b4562; border-radius: 9px; padding: 10px 12px; color: #edf5ff; selection-background-color: #176eaa; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid #3da9f4; }
+QTableWidget { background: #0e1c2e; alternate-background-color: #13253a; gridline-color: #213850; border: 1px solid #263f5a; border-radius: 11px; selection-background-color: #1e5682; selection-color: white; }
+QHeaderView::section { background: #172c45; color: #dceafa; padding: 12px 10px; border: 0; border-right: 1px solid #2a435d; border-bottom: 1px solid #2a435d; font-weight: 700; }
+QProgressBar { background: #15263b; border: 1px solid #2a4561; border-radius: 7px; text-align: center; color: white; min-height: 17px; }
+QProgressBar::chunk { background: #2698e5; border-radius: 6px; }
+QStatusBar { background: #091525; color: #93a9c2; border-top: 1px solid #1b3048; }
+QCheckBox { spacing: 9px; }
 """
 
 LIGHT_STYLE = """
 * { font-family: "Segoe UI"; font-size: 13px; }
-QMainWindow, QWidget { background: #edf3fb; color: #1b2b43; }
+QMainWindow, QWidget { background: #f2f6fb; color: #1c2c42; }
 QLabel { background: transparent; border: 0; }
-QToolTip { background: #ffffff; color: #1b2b43; border: 1px solid #9db8d8; padding: 6px; }
-QDialog {
-    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,
-        stop:0 #dce9f8, stop:0.55 #f4f8fd, stop:1 #d6e5f7);
-    color: #1b2b43;
-}
-QFrame#sidebar, QFrame#machineSidebar {
-    background: #102b50; border-right: 1px solid #244a78;
-}
-QLabel#brand { font-size: 19px; font-weight: 800; color: #ffffff; }
-QLabel#heading { font-size: 25px; font-weight: 800; color: #172b46; }
-QLabel#muted { color: #687f9e; }
-QLabel#metric { font-size: 27px; font-weight: 800; color: #172b46; }
-QLabel#sectionTitle { font-size: 19px; font-weight: 800; color: #172b46; }
-QLabel#cardIcon { background: #e8f2ff; border: 1px solid #c9def6; border-radius: 12px; color: #1676cf; font-size: 25px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
-QFrame#card, QFrame#machineCard {
-    background: #ffffff; border: 1px solid #d2dfef; border-radius: 12px;
-}
-QFrame#machineCard { border-radius: 15px; }
-QPushButton {
-    background: #e8f0fa; border: 1px solid #c7d7eb;
-    border-radius: 8px; padding: 10px 14px; color: #243b59;
-}
-QPushButton:hover { background: #dceafa; border-color: #6aa9ed; }
-QPushButton#primary {
-    background: #0878e8; border: 1px solid #0878e8;
-    color: white; font-weight: 800;
-}
-QPushButton#nav {
-    text-align: left; padding: 12px 14px; min-height: 20px;
-    background: transparent; border: 1px solid transparent;
-    border-radius: 8px; color: #d5e5f8;
-}
-QPushButton#nav[child="true"] {
-    margin-left: 18px; padding-left: 22px; color: #aac7e8;
-    border-left: 2px solid #7fa8d4;
-}
-QPushButton#nav:hover { background: #1a416e; }
-QPushButton#nav[active="true"] {
-    background: #1765ae; border: 1px solid #3289dc;
-    color: white; font-weight: 800;
-}
-QLineEdit, QComboBox, QSpinBox, QTextEdit {
-    background: #ffffff; border: 1px solid #c8d7e9;
-    border-radius: 8px; padding: 9px; color: #1b2b43;
-}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus {
-    border: 1px solid #2788e6;
-}
-QTableWidget {
-    background: white; alternate-background-color: #f1f6fc;
-    gridline-color: #dce6f2; border: 1px solid #d4e0ee;
-    border-radius: 9px; selection-background-color: #d8eaff;
-    selection-color: #172b46;
-}
-QHeaderView::section {
-    background: #e2edf9; color: #243b59; padding: 10px 8px;
-    border: 0; border-right: 1px solid #d1deed;
-    border-bottom: 1px solid #d1deed; font-weight: 700;
-}
-QProgressBar {
-    background: #e7eef8; border: 1px solid #c8d7e9;
-    border-radius: 6px; text-align: center; min-height: 16px;
-}
-QProgressBar::chunk { background: #1684e8; border-radius: 5px; }
-QStatusBar { background: #ffffff; color: #687f9e; }
-QCheckBox { spacing: 8px; }
+QToolTip { background: white; color: #1c2c42; border: 1px solid #b9cde2; padding: 7px; }
+QFrame#sidebar, QFrame#machineSidebar { background: #112945; border-right: 1px solid #d3dfeb; }
+QLabel#brand { font-size: 20px; font-weight: 800; color: white; }
+QLabel#heading { font-size: 27px; font-weight: 800; color: #192d46; }
+QLabel#muted { color: #6e829b; }
+QLabel#metric { font-size: 28px; font-weight: 800; color: #192d46; }
+QLabel#sectionTitle { font-size: 19px; font-weight: 800; color: #192d46; }
+QLabel#cardIcon { background: #e5f1fc; border: 1px solid #c9dff2; border-radius: 13px; color: #1879c4; font-size: 25px; font-weight: 800; min-width: 50px; max-width: 50px; min-height: 50px; max-height: 50px; }
+QFrame#card, QFrame#machineCard { background: white; border: 1px solid #dbe5ef; border-radius: 15px; }
+QFrame#card:hover { border-color: #a9c8e3; }
+QPushButton { background: #edf3f9; border: 1px solid #d2deea; border-radius: 9px; padding: 10px 15px; color: #263d58; }
+QPushButton:hover { background: #e0edf9; border-color: #8eb9df; }
+QPushButton#primary { background: #147ed0; border: 1px solid #147ed0; border-radius: 10px; color: white; font-weight: 800; padding: 11px 18px; }
+QPushButton#machineCard { background: #f5f9fd; border: 1px solid #cbdceb; border-radius: 18px; color: #1b3552; font-size: 20px; font-weight: 800; padding: 24px; }
+QPushButton#machineCard:hover { background: #e8f3fc; border: 2px solid #4297d6; }
+QPushButton#nav { text-align: left; padding: 13px 15px; min-height: 22px; background: transparent; border: 1px solid transparent; border-radius: 9px; color: #d4e4f5; }
+QPushButton#nav[child="true"] { margin-left: 18px; padding-left: 22px; color: #a9c2dc; border-left: 2px solid #6688aa; }
+QPushButton#nav:hover { background: #1a3b5f; color: white; }
+QPushButton#nav[active="true"] { background: #1d5b8d; border: 1px solid #3a85ba; color: white; font-weight: 800; }
+QLineEdit, QComboBox, QSpinBox, QTextEdit { background: white; border: 1px solid #ccd9e7; border-radius: 9px; padding: 10px 12px; color: #1c2c42; }
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid #328bd0; }
+QTableWidget { background: white; alternate-background-color: #f3f7fb; gridline-color: #e0e8f0; border: 1px solid #d5e0eb; border-radius: 11px; selection-background-color: #d8ebfb; selection-color: #1c2c42; }
+QHeaderView::section { background: #e9f1f8; color: #263d58; padding: 12px 10px; border: 0; border-right: 1px solid #d5e0eb; border-bottom: 1px solid #d5e0eb; font-weight: 700; }
+QProgressBar { background: #e7eef6; border: 1px solid #ccd9e7; border-radius: 7px; text-align: center; min-height: 17px; }
+QProgressBar::chunk { background: #238bd4; border-radius: 6px; }
+QStatusBar { background: white; color: #6e829b; border-top: 1px solid #dbe5ef; }
+QCheckBox { spacing: 9px; }
 """
-
 
 # ============================================================
 # TABLE HELPERS
@@ -2547,8 +2387,8 @@ class MainWindow(QMainWindow):
             f"{APP_NAME} {APP_VERSION}"
         )
 
-        self.resize(1600, 1000)
-        self.setMinimumSize(1180, 760)
+        self.resize(1680, 1020)
+        self.setMinimumSize(1240, 780)
 
         self.build_ui()
         self.apply_theme()
@@ -2674,8 +2514,8 @@ class MainWindow(QMainWindow):
 
         content = QWidget()
         layout = QVBoxLayout(content)
-        layout.setContentsMargins(42, 34, 42, 30)
-        layout.setSpacing(22)
+        layout.setContentsMargins(48, 42, 48, 36)
+        layout.setSpacing(26)
 
         top = QHBoxLayout()
         title_box = QVBoxLayout()
@@ -2699,7 +2539,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.machine_search)
 
         self.machine_grid = QGridLayout()
-        self.machine_grid.setSpacing(18)
+        self.machine_grid.setSpacing(22)
         self.machine_buttons = {}
 
         for index, machine in enumerate(MACHINES):
@@ -2709,8 +2549,8 @@ class MainWindow(QMainWindow):
             icon = MACHINE_ICONS.get(machine, "▣")
             button = QPushButton(f"{icon}\n\n{machine}")
             button.setObjectName("machineCard")
-            button.setMinimumHeight(190)
-            button.setMinimumWidth(210)
+            button.setMinimumHeight(210)
+            button.setMinimumWidth(230)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setStyleSheet(
                 "QPushButton { font-size: 19px; font-weight: 800; "
@@ -2804,11 +2644,11 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(180)
+        sidebar.setFixedWidth(258)
 
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(10, 14, 10, 12)
-        side.setSpacing(7)
+        side.setContentsMargins(20, 24, 18, 20)
+        side.setSpacing(11)
 
         side.addWidget(self.create_logo(False), 0, Qt.AlignmentFlag.AlignLeft)
         brand = QLabel("SVOLog Analyzer")
@@ -2822,7 +2662,7 @@ class MainWindow(QMainWindow):
             "border: 1px solid rgba(135, 178, 225, 0.22); border-radius: 9px; }"
         )
         profile_layout = QVBoxLayout(profile)
-        profile_layout.setContentsMargins(8, 8, 8, 8)
+        profile_layout.setContentsMargins(12, 12, 12, 12)
         profile_name = QLabel("●  " + self.user["username"])
         profile_name.setStyleSheet("font-weight: 700; color: white;")
         profile_role = QLabel("Администратор" if self.user["is_admin"] else "Пользователь")
@@ -2856,6 +2696,7 @@ class MainWindow(QMainWindow):
                 self.navigate(i)
             )
 
+            button.setMinimumHeight(44)
             side.addWidget(button)
             self.nav_buttons.append(button)
 
@@ -2955,8 +2796,8 @@ class MainWindow(QMainWindow):
     def page_layout(self, page):
 
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(24, 20, 24, 20)
-        layout.setSpacing(13)
+        layout.setContentsMargins(30, 26, 30, 26)
+        layout.setSpacing(16)
 
         return layout
 
@@ -2975,8 +2816,8 @@ class MainWindow(QMainWindow):
 
         page = QWidget()
         layout = self.page_layout(page)
-        layout.setContentsMargins(26, 20, 26, 22)
-        layout.setSpacing(14)
+        layout.setContentsMargins(30, 26, 30, 26)
+        layout.setSpacing(16)
 
         toolbar = QFrame()
         toolbar.setObjectName("card")
@@ -3022,8 +2863,8 @@ class MainWindow(QMainWindow):
 
         self.cards = {}
         grid = QGridLayout()
-        grid.setHorizontalSpacing(14)
-        grid.setVerticalSpacing(14)
+        grid.setHorizontalSpacing(16)
+        grid.setVerticalSpacing(16)
 
         card_items = [
             ("bags", "▰  Всего багажа"),
@@ -3049,7 +2890,7 @@ class MainWindow(QMainWindow):
         for index, (key, caption) in enumerate(card_items):
             card = QFrame()
             card.setObjectName("card")
-            card.setMinimumHeight(94)
+            card.setMinimumHeight(108)
             card_layout = QHBoxLayout(card)
             card_layout.setContentsMargins(16, 13, 16, 13)
             card_layout.setSpacing(14)
@@ -3086,7 +2927,7 @@ class MainWindow(QMainWindow):
         errors_panel = QFrame()
         errors_panel.setObjectName("card")
         errors_layout = QVBoxLayout(errors_panel)
-        errors_layout.setContentsMargins(16, 14, 16, 14)
+        errors_layout.setContentsMargins(20, 18, 20, 18)
         errors_layout.setSpacing(10)
         errors_title = QLabel("⚠  Наиболее частые ошибки")
         errors_title.setStyleSheet("font-size: 15px; font-weight: 800;")
@@ -3102,7 +2943,7 @@ class MainWindow(QMainWindow):
         runs_panel = QFrame()
         runs_panel.setObjectName("card")
         runs_layout = QVBoxLayout(runs_panel)
-        runs_layout.setContentsMargins(16, 14, 16, 14)
+        runs_layout.setContentsMargins(20, 18, 20, 18)
         runs_layout.setSpacing(10)
         runs_title = QLabel("◷  Последние запуски")
         runs_title.setStyleSheet("font-size: 15px; font-weight: 800;")
