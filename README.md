@@ -20,7 +20,8 @@ python main.py
 
 ## Visual assets
 
-- `assets/airport_background.svg` — original vector illustration used on the sign-in screen.
+- `assets/airport_background.svg` — local airport background illustration.
+- `assets/svolog_logo.svg` — vector application icon and brand mark.
 - The interface includes dark and light themes, a redesigned navigation sidebar, equipment cards, statistics cards, and updated tables.
 
 ## Important
