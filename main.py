@@ -5,6 +5,7 @@ import hashlib
 import sqlite3
 import traceback
 import secrets
+from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime
 from collections import Counter, defaultdict
@@ -109,9 +110,24 @@ def user_is_expired(user):
     )
 
 
+@contextmanager
+def db_connection():
+
+    connection = sqlite3.connect(DB_PATH, timeout=30)
+
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 def init_database():
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS files (
@@ -174,7 +190,7 @@ def init_database():
 
 def database_has_users():
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
         return db.execute(
             "SELECT 1 FROM users LIMIT 1"
         ).fetchone() is not None
@@ -192,7 +208,7 @@ def create_initial_admin(username, password):
 
     salt, password_hash = hash_password(password)
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
         db.execute("""
             INSERT INTO users (
                 username, password_hash, salt,
@@ -209,7 +225,7 @@ def create_initial_admin(username, password):
 
 def get_user_by_id(user_id):
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
 
         db.row_factory = sqlite3.Row
 
@@ -223,7 +239,7 @@ def get_user_by_id(user_id):
 
 def get_user_machines(user_id):
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
 
         rows = db.execute("""
             SELECT machine
@@ -246,7 +262,7 @@ def authenticate_user(username, password):
 
     username = username.strip()
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
 
         db.row_factory = sqlite3.Row
 
@@ -279,7 +295,7 @@ def authenticate_user(username, password):
 
 def start_session(user_id):
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
 
         cursor = db.execute("""
             INSERT INTO sessions (
@@ -302,7 +318,7 @@ def finish_session(session_id):
     if not session_id:
         return
 
-    with sqlite3.connect(DB_PATH) as db:
+    with db_connection() as db:
 
         row = db.execute("""
             SELECT login_at
@@ -932,7 +948,7 @@ class UserManagementDialog(QDialog):
 
     def refresh(self):
 
-        with sqlite3.connect(DB_PATH) as db:
+        with db_connection() as db:
 
             db.row_factory = sqlite3.Row
 
@@ -1045,7 +1061,7 @@ class UserManagementDialog(QDialog):
 
         try:
 
-            with sqlite3.connect(DB_PATH) as db:
+            with db_connection() as db:
 
                 cursor = db.execute("""
                     INSERT INTO users (
@@ -1122,7 +1138,7 @@ class UserManagementDialog(QDialog):
 
         try:
 
-            with sqlite3.connect(DB_PATH) as db:
+            with db_connection() as db:
 
                 if data["password"]:
 
@@ -1213,7 +1229,7 @@ class UserManagementDialog(QDialog):
         if answer != QMessageBox.StandardButton.Yes:
             return
 
-        with sqlite3.connect(DB_PATH) as db:
+        with db_connection() as db:
 
             db.execute(
                 "DELETE FROM user_machines WHERE user_id = ?",
@@ -2941,7 +2957,7 @@ class MainWindow(QMainWindow):
             return
         self.recent_runs_table.setRowCount(0)
         try:
-            with sqlite3.connect(DB_PATH) as db:
+            with db_connection() as db:
                 rows = db.execute("""
                     SELECT started_at, file_count, baggage_count, error_count
                     FROM runs
@@ -3838,7 +3854,7 @@ class MainWindow(QMainWindow):
 
         try:
 
-            with sqlite3.connect(DB_PATH) as db:
+            with db_connection() as db:
 
                 db.execute("""
                     INSERT INTO runs (
