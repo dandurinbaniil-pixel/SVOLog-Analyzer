@@ -17,6 +17,7 @@ from main import (
     database_has_users,
     init_database,
     extract_identifiers,
+    extract_status,
     hash_password,
     normalize_error,
     parse_timestamp,
@@ -86,10 +87,16 @@ class ParserContractTests(unittest.TestCase):
         self.assertIn("alias:5558370921", identifiers)
         self.assertNotIn("alias:0555837092", identifiers)
 
+    def test_extracts_status_from_full_ber_payload(self):
+        self.assertEqual(extract_status(SAMPLE_BER), "1N2N")
+        self.assertEqual(
+            extract_status("Send ber ber_str='1A2A'"),
+            "1A2A",
+        )
+
     def test_analyzer_links_ber_status_to_baggage(self):
         line = (
             "2025-05-15 14:20:00 "
-            "Send ber ber_str='1N2N' "
             + SAMPLE_BER
         )
 
