@@ -492,6 +492,18 @@ class LoginDialog(QDialog):
                 background: #0878e8; border: 1px solid #2695ff;
                 border-radius: 9px; color: white; font-weight: 800;
             }
+            QPushButton#passwordToggle {
+                background: rgba(8, 31, 62, 220);
+                border: 1px solid #315b88;
+                border-radius: 9px;
+                color: #dcecff;
+                font-size: 18px;
+                padding: 0;
+            }
+            QPushButton#passwordToggle:hover {
+                border-color: #2695ff;
+                background: rgba(20, 57, 98, 235);
+            }
         """)
         root_layout = QVBoxLayout(self)
         root_layout.setContentsMargins(0, 0, 0, 0)
@@ -557,7 +569,20 @@ class LoginDialog(QDialog):
             self.try_login
         )
 
-        layout.addWidget(self.password_input)
+        password_row = QHBoxLayout()
+        password_row.setSpacing(8)
+        password_row.addWidget(self.password_input, 1)
+
+        self.password_toggle = QPushButton("◎")
+        self.password_toggle.setObjectName("passwordToggle")
+        self.password_toggle.setFixedSize(48, 48)
+        self.password_toggle.setToolTip("Показать пароль")
+        self.password_toggle.clicked.connect(
+            self.toggle_password_visibility
+        )
+        password_row.addWidget(self.password_toggle)
+
+        layout.addLayout(password_row)
 
         self.error_label = QLabel("")
         self.error_label.setWordWrap(True)
@@ -599,6 +624,24 @@ class LoginDialog(QDialog):
         painter.drawEllipse(-180, 400, 650, 420)
         painter.drawEllipse(760, -220, 650, 420)
         painter.end()
+
+    def toggle_password_visibility(self):
+
+        visible = (
+            self.password_input.echoMode()
+            == QLineEdit.EchoMode.Password
+        )
+
+        self.password_input.setEchoMode(
+            QLineEdit.EchoMode.Normal
+            if visible
+            else QLineEdit.EchoMode.Password
+        )
+
+        self.password_toggle.setText("◉" if visible else "◎")
+        self.password_toggle.setToolTip(
+            "Скрыть пароль" if visible else "Показать пароль"
+        )
 
     def try_login(self):
 
