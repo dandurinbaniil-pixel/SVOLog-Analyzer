@@ -3300,7 +3300,7 @@ class MainWindow(QMainWindow):
         self.bag_search = QLineEdit()
 
         self.bag_search.setPlaceholderText(
-            "Поиск по номеру, alias, Bag ID, штрихкоду…"
+            "Поиск по номеру, alias, штрихкоду или причине ошибки…"
         )
 
         self.bag_search.textChanged.connect(
@@ -3847,6 +3847,10 @@ class MainWindow(QMainWindow):
                 + list(bag["bagids"])
                 + list(bag["objects"])
                 + list(bag["oids"])
+                + [
+                    bag.get("final_error", ""),
+                    bag.get("final_error_source", ""),
+                ]
             ).lower()
 
             if query and query not in searchable:
