@@ -30,7 +30,7 @@ The app is offline. The airport artwork is stored locally in the repository; no 
 The analysis logic, SQLite history, baggage details, RCC, EVALUATION, СТ and SVO AI sections remain part of the application. Some analysis subsections still depend on the log samples and parsing rules available to the project.
 
 
-Текущая версия приложения: **1.2.0**. Тёмная аэропортовая тема, адаптивное окно авторизации, рабочее меню оборудования и регрессионные тесты парсинга.
+Текущая версия приложения: **1.2.1**. Тёмная аэропортовая тема, адаптивное окно авторизации, рабочее меню оборудования и регрессионные тесты парсинга.
 
 
 ## Run regression tests
@@ -40,3 +40,8 @@ python -m unittest discover -s tests -v
 ```
 
 The Windows GitHub Actions workflow runs the same parser regression tests on pushes and pull requests.
+
+
+## First launch and administrator security
+
+On a new database, the application opens a first-run setup dialog and asks you to create a personal administrator account. The application no longer creates a public, hard-coded default password. Existing user databases are preserved; do not delete `svolog.db` when updating.
