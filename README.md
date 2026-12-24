@@ -28,7 +28,7 @@ python main.py
 
 The app is offline. The airport artwork is stored locally in the repository; no external image or web request is needed at runtime.
 
-The analysis logic, SQLite history, baggage details, RCC, EVALUATION, СТ and SVO AI sections remain part of the application. Some analysis subsections still depend on the log samples and parsing rules available to the project.
+The currently implemented analysis workflow is XCT: baggage identity linking, status extraction, event history, raw source lines, error aggregation and basic EVALUATION detection. RCC and СТ are interface placeholders pending representative log samples and confirmed parsing rules. EDTS, EDX, XCT100100T, ASVL C and ASVL B are menu entries only until their log formats are supplied. SVO AI is an optional integration point; the `svolog_ai.py` module is not included in this repository yet.
 
 
 Текущая версия приложения: **1.3.2**. Тёмная аэропортовая тема, адаптивное окно авторизации, векторные иконки оборудования, кэширование фоновой графики, корректные цвета статусов багажа, прогресс анализа, безопасная первоначальная настройка администратора и регрессионные тесты.
