@@ -1,9 +1,14 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from main import (
     Analyzer,
+    authenticate_user,
+    create_initial_admin,
+    database_has_users,
+    init_database,
     extract_identifiers,
     hash_password,
     normalize_error,
@@ -53,6 +58,27 @@ class ParserContractTests(unittest.TestCase):
             normalize_error("ERROR: CIL_ERROR_VIEW_NOT_CONSISTENT at 14:20:00"),
             "CIL_ERROR_VIEW_NOT_CONSISTENT",
         )
+
+    def test_first_run_requires_a_personal_admin_password(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "first-run.db"
+            with patch("main.DB_PATH", database_path):
+                init_database()
+                self.assertFalse(database_has_users())
+
+                create_initial_admin(
+                    "LocalAdmin",
+                    "A-Long-Unique-Password-2026",
+                )
+
+                self.assertTrue(database_has_users())
+                user, error = authenticate_user(
+                    "LocalAdmin",
+                    "A-Long-Unique-Password-2026",
+                )
+                self.assertIsNone(error)
+                self.assertIsNotNone(user)
+                self.assertEqual(user["is_admin"], 1)
 
     def test_password_hash_verification(self):
         salt, password_hash = hash_password("test-password")
