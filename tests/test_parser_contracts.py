@@ -10,6 +10,7 @@ from main import (
     Analyzer,
     MACHINES,
     MachineIconWidget,
+    MainWindow,
     authenticate_user,
     create_initial_admin,
     database_has_users,
@@ -37,6 +38,34 @@ class ParserContractTests(unittest.TestCase):
             pixmap = QPixmap(widget.size())
             widget.render(pixmap)
             self.assertFalse(pixmap.isNull(), machine)
+
+    def test_main_window_builds_all_primary_pages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("main.DB_PATH", Path(directory) / "ui-smoke.db"):
+                init_database()
+                window = MainWindow(
+                    {
+                        "id": 1,
+                        "username": "SmokeTest",
+                        "is_admin": True,
+                        "active": 1,
+                    },
+                    None,
+                )
+                window.resize(1280, 800)
+                window.show()
+                self.app.processEvents()
+
+                self.assertEqual(len(window.machine_buttons), len(MACHINES))
+                self.assertEqual(window.pages.count(), 7)
+
+                pixmap = QPixmap(window.machine_menu.size())
+                window.machine_menu.render(pixmap)
+                self.assertFalse(pixmap.isNull())
+
+                window.close()
+                window.deleteLater()
+                self.app.processEvents()
 
     def test_extracts_ten_digit_baggage_number_after_prefix(self):
         identifiers = extract_identifiers(SAMPLE_BER)
