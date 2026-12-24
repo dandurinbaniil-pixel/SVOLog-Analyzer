@@ -3,8 +3,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import QApplication
+
 from main import (
     Analyzer,
+    MACHINES,
+    MachineIconWidget,
     authenticate_user,
     create_initial_admin,
     database_has_users,
@@ -21,6 +26,17 @@ SAMPLE_BER = "0555837092100000010000I000001N2N"
 
 
 class ParserContractTests(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def test_equipment_vector_icons_render(self):
+        for machine in MACHINES:
+            widget = MachineIconWidget(machine)
+            pixmap = QPixmap(widget.size())
+            widget.render(pixmap)
+            self.assertFalse(pixmap.isNull(), machine)
 
     def test_extracts_ten_digit_baggage_number_after_prefix(self):
         identifiers = extract_identifiers(SAMPLE_BER)
