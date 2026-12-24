@@ -2899,12 +2899,14 @@ class MainWindow(QMainWindow):
             ("errors", "‼  Сообщения ERROR"),
             ("unmatched", "ⓘ  Непривязанные ошибки"),
             ("conflicts", "🔗  Конфликты связей"),
+            ("files", "▤  Обработано файлов"),
         ]
 
         icon_map = {
             "bags": "▰", "good": "✓", "bad": "!", "unknown": "?",
             "t2t": "◷", "t2n": "◷", "a2t": "◷", "a2r": "♟",
-            "calibrations": "⚒", "errors": "‼", "unmatched": "ⓘ", "conflicts": "↔"
+            "calibrations": "⚒", "errors": "‼", "unmatched": "ⓘ", "conflicts": "↔",
+            "files": "▤"
         }
 
         for index, (key, caption) in enumerate(card_items):
