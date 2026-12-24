@@ -11,7 +11,8 @@ from collections import Counter, defaultdict
 
 from PySide6.QtCore import Qt, QSettings, QThread, Signal, QTimer
 from PySide6.QtGui import (
-    QFont, QIcon, QColor, QTextCursor, QTextCharFormat
+    QFont, QIcon, QColor, QTextCursor, QTextCharFormat,
+    QPainter, QPen, QLinearGradient
 )
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
@@ -28,7 +29,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "0.6.1"
+APP_VERSION = "0.6.2"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -333,13 +334,19 @@ class LoginDialog(QDialog):
         self.user = None
 
         self.setWindowTitle("Вход — SVOLog Analyzer")
-        self.setFixedSize(500, 540)
+        self.setFixedSize(980, 650)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
         if ICON_PATH.exists():
             self.setWindowIcon(QIcon(str(ICON_PATH)))
 
         self.setStyleSheet("""
-            QDialog { border: 1px solid rgba(133, 190, 245, 150); }
+            QDialog { background: transparent; }
+            QFrame#loginPanel {
+                background: rgba(7, 22, 43, 232);
+                border: 1px solid rgba(126, 181, 235, 155);
+                border-radius: 18px;
+            }
             QLineEdit {
                 background: rgba(8, 31, 62, 220);
                 border: 1px solid #315b88;
@@ -352,9 +359,19 @@ class LoginDialog(QDialog):
                 border-radius: 9px; color: white; font-weight: 800;
             }
         """)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(48, 34, 48, 34)
-        layout.setSpacing(17)
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.addStretch(1)
+
+        panel = QFrame()
+        panel.setObjectName("loginPanel")
+        panel.setFixedWidth(410)
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(38, 28, 38, 26)
+        layout.setSpacing(13)
+
+        root_layout.addWidget(panel, 0, Qt.AlignmentFlag.AlignHCenter)
+        root_layout.addStretch(1)
 
         logo = QLabel("SVO")
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -400,7 +417,6 @@ class LoginDialog(QDialog):
             QLineEdit.EchoMode.Password
         )
         self.password_input.setMinimumHeight(48)
-        self.password_input.setMinimumHeight(42)
 
         self.password_input.returnPressed.connect(
             self.try_login
@@ -431,6 +447,94 @@ class LoginDialog(QDialog):
         footer.setStyleSheet("color: #8995A8;")
 
         layout.addWidget(footer)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+
+        rect = self.rect()
+        sky = QLinearGradient(0, 0, self.width(), self.height())
+        sky.setColorAt(0.0, QColor("#06152d"))
+        sky.setColorAt(0.48, QColor("#174675"))
+        sky.setColorAt(1.0, QColor("#07172e"))
+        painter.fillRect(rect, sky)
+
+        # Panoramic airport windows and distant apron.
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(13, 37, 64, 210))
+        painter.drawRect(0, 0, self.width(), int(self.height() * 0.56))
+        painter.setPen(QPen(QColor(118, 174, 221, 90), 2))
+        for x in range(25, self.width(), 115):
+            painter.drawLine(x, 20, x, int(self.height() * 0.55))
+        painter.drawLine(0, int(self.height() * 0.55),
+                         self.width(), int(self.height() * 0.55))
+        painter.setPen(QPen(QColor(170, 207, 238, 70), 2))
+        for y in (95, 190, 285):
+            painter.drawLine(0, y, self.width(), y)
+
+        # Distant aircraft silhouette outside the terminal.
+        painter.setPen(QPen(QColor(7, 19, 34, 185), 9, Qt.PenStyle.SolidLine,
+                            Qt.PenCapStyle.RoundCap))
+        painter.drawLine(95, 330, 330, 330)
+        painter.drawLine(205, 330, 258, 285)
+        painter.drawLine(205, 330, 265, 365)
+        painter.drawLine(285, 330, 315, 310)
+        painter.setPen(QPen(QColor(7, 19, 34, 185), 5))
+        painter.drawLine(105, 330, 82, 316)
+
+        # Floor reflections.
+        floor = QLinearGradient(0, int(self.height() * 0.54), 0, self.height())
+        floor.setColorAt(0, QColor(22, 62, 101, 190))
+        floor.setColorAt(1, QColor(3, 13, 29, 250))
+        painter.fillRect(0, int(self.height() * 0.55),
+                         self.width(), int(self.height() * 0.45), floor)
+        painter.setPen(QPen(QColor(93, 161, 220, 45), 1))
+        for x in range(-300, self.width() + 300, 150):
+            painter.drawLine(self.width() // 2, int(self.height() * 0.56),
+                             x, self.height())
+        for y in range(420, self.height(), 48):
+            painter.drawLine(0, y, self.width(), y)
+
+        # X-ray baggage scanner and conveyor on the right.
+        sx = self.width() - 300
+        sy = 260
+        painter.setPen(QPen(QColor(105, 164, 215, 180), 3))
+        painter.setBrush(QColor(13, 34, 58, 235))
+        painter.drawRoundedRect(sx, sy, 245, 225, 16, 16)
+        painter.setPen(QPen(QColor(48, 104, 158, 190), 2))
+        painter.drawRect(sx + 28, sy + 35, 188, 118)
+        painter.setBrush(QColor(2, 10, 23, 235))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawRect(sx + 44, sy + 48, 156, 91)
+        painter.setPen(QPen(QColor(34, 144, 255, 170), 2))
+        painter.drawRoundedRect(sx + 60, sy + 62, 118, 63, 8, 8)
+        painter.drawLine(sx + 78, sy + 93, sx + 160, sy + 93)
+        painter.drawLine(sx + 119, sy + 72, sx + 119, sy + 115)
+
+        painter.setPen(QPen(QColor(91, 150, 203, 210), 7))
+        painter.drawLine(sx - 185, sy + 218, sx + 35, sy + 218)
+        painter.drawLine(sx - 185, sy + 218, sx - 145, sy + 248)
+        painter.drawLine(sx + 35, sy + 218, sx + 70, sy + 248)
+        painter.setPen(QPen(QColor(35, 86, 137, 210), 2))
+        for x in range(sx - 170, sx + 40, 18):
+            painter.drawLine(x, sy + 220, x + 24, sy + 244)
+
+        # Suitcases on the belt.
+        for bx, by, bw, bh in ((sx - 125, sy + 170, 74, 48),
+                               (sx - 28, sy + 158, 68, 55)):
+            painter.setBrush(QColor(17, 47, 80, 245))
+            painter.setPen(QPen(QColor(120, 177, 225, 210), 2))
+            painter.drawRoundedRect(bx, by, bw, bh, 8, 8)
+            painter.drawArc(bx + bw // 3, by - 9, bw // 3, 18, 0, 180 * 16)
+            painter.setPen(QPen(QColor(104, 164, 215, 130), 2))
+            painter.drawLine(bx + 12, by + 10, bx + 12, by + bh - 9)
+
+        vignette = QLinearGradient(0, 0, self.width(), 0)
+        vignette.setColorAt(0, QColor(2, 9, 22, 95))
+        vignette.setColorAt(0.5, QColor(2, 9, 22, 15))
+        vignette.setColorAt(1, QColor(2, 9, 22, 105))
+        painter.fillRect(rect, vignette)
+        painter.end()
 
     def try_login(self):
 
