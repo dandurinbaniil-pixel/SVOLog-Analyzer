@@ -28,7 +28,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "0.6.0"
+APP_VERSION = "0.6.1"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -338,6 +338,20 @@ class LoginDialog(QDialog):
         if ICON_PATH.exists():
             self.setWindowIcon(QIcon(str(ICON_PATH)))
 
+        self.setStyleSheet("""
+            QDialog { border: 1px solid rgba(133, 190, 245, 150); }
+            QLineEdit {
+                background: rgba(8, 31, 62, 220);
+                border: 1px solid #315b88;
+                border-radius: 9px;
+                color: #f4f8ff;
+                padding: 12px;
+            }
+            QPushButton#primary {
+                background: #0878e8; border: 1px solid #2695ff;
+                border-radius: 9px; color: white; font-weight: 800;
+            }
+        """)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(48, 34, 48, 34)
         layout.setSpacing(17)
@@ -2781,6 +2795,34 @@ class MainWindow(QMainWindow):
             button.style().unpolish(button)
             button.style().polish(button)
 
+    def toggle_theme(self):
+        self.dark_theme = not self.dark_theme
+        self.settings.setValue("dark_theme", self.dark_theme)
+        self.apply_theme()
+
+    def load_recent_runs(self):
+        if not hasattr(self, "recent_runs_table"):
+            return
+        self.recent_runs_table.setRowCount(0)
+        try:
+            with sqlite3.connect(DB_PATH) as db:
+                rows = db.execute("""
+                    SELECT started_at, file_count, baggage_count, error_count
+                    FROM runs
+                    ORDER BY id DESC
+                    LIMIT 8
+                """).fetchall()
+        except sqlite3.Error:
+            rows = []
+
+        for record in rows:
+            row = self.recent_runs_table.rowCount()
+            self.recent_runs_table.insertRow(row)
+            values = [str(record[0] or "—").replace("T", " ")[:16],
+                      str(record[1] or 0), str(record[2] or 0), str(record[3] or 0)]
+            for col, value in enumerate(values):
+                self.recent_runs_table.setItem(row, col, QTableWidgetItem(value))
+
     def apply_theme(self):
 
         app = QApplication.instance()
@@ -2813,131 +2855,132 @@ class MainWindow(QMainWindow):
 
         page = QWidget()
         layout = self.page_layout(page)
+        layout.setContentsMargins(24, 16, 20, 18)
+        layout.setSpacing(10)
 
-        layout.addWidget(
-            self.heading("Главная статистика XCT")
-        )
+        toolbar = QFrame()
+        toolbar.setObjectName("card")
+        toolbar_layout = QHBoxLayout(toolbar)
+        toolbar_layout.setContentsMargins(12, 8, 12, 8)
+        toolbar_layout.setSpacing(10)
 
-        intro = QLabel(
-            "Загрузите несколько лог-файлов за нужный период. "
-            "Результаты анализа отображаются ниже."
-        )
+        section = QLabel("▰  XCT — Главная статистика")
+        section.setStyleSheet("font-size: 17px; font-weight: 800;")
+        toolbar_layout.addWidget(section)
+        toolbar_layout.addStretch()
 
-        intro.setObjectName("muted")
-        intro.setWordWrap(True)
+        self.period_label = QLabel("Период: —")
+        self.period_label.setObjectName("muted")
+        toolbar_layout.addWidget(self.period_label)
 
-        layout.addWidget(intro)
-
-        actions = QHBoxLayout()
-
-        choose = QPushButton("＋  Выбрать файлы")
+        choose = QPushButton("▣  Выбрать файлы")
         choose.clicked.connect(self.choose_files)
-
-        actions.addWidget(choose)
+        toolbar_layout.addWidget(choose)
 
         self.analyze_button = QPushButton("▶  Анализировать")
         self.analyze_button.setObjectName("primary")
         self.analyze_button.clicked.connect(self.run_analysis)
+        toolbar_layout.addWidget(self.analyze_button)
 
-        actions.addWidget(self.analyze_button)
+        theme_button = QPushButton("◐")
+        theme_button.setToolTip("Переключить тему")
+        theme_button.setFixedWidth(42)
+        theme_button.clicked.connect(self.toggle_theme)
+        toolbar_layout.addWidget(theme_button)
+
+        layout.addWidget(toolbar)
 
         self.files_label = QLabel("Файлы не выбраны")
         self.files_label.setObjectName("muted")
-
-        actions.addWidget(self.files_label, 1)
-
-        layout.addLayout(actions)
+        layout.addWidget(self.files_label)
 
         self.progress = QProgressBar()
         self.progress.setRange(0, 0)
         self.progress.setVisible(False)
-
         layout.addWidget(self.progress)
 
-        self.period_label = QLabel("Период: —")
-        self.period_label.setObjectName("muted")
-
-        layout.addWidget(self.period_label)
-
         self.cards = {}
-
         grid = QGridLayout()
-        grid.setSpacing(10)
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(9)
 
         card_items = [
-            ("bags", "Всего багажа"),
-            ("good", "Успешные 1A2A"),
-            ("bad", "Проблемные 1N2N"),
-            ("unknown", "Без статуса"),
-
-            ("t2t", "Статус 1T2T"),
-            ("t2n", "Статус 1T2N"),
-            ("a2t", "Статус 1A2T"),
-            ("a2r", "Статус 1A2R"),
-
-            ("calibrations", "Калибровки"),
-            ("errors", "Сообщения ERROR"),
-            ("unmatched", "Непривязанные ошибки"),
-            ("conflicts", "Конфликты связей"),
+            ("bags", "▰  Всего багажа"),
+            ("good", "✓  Успешные 1A2A"),
+            ("bad", "⚠  Проблемные 1N2N"),
+            ("unknown", "?  Без статуса"),
+            ("t2t", "◷  1T2T"),
+            ("t2n", "◷  1T2N"),
+            ("a2t", "◷  1A2T"),
+            ("a2r", "♟  1A2R"),
+            ("calibrations", "🔧  Калибровки"),
+            ("errors", "‼  Сообщения ERROR"),
+            ("unmatched", "ⓘ  Непривязанные ошибки"),
+            ("conflicts", "🔗  Конфликты связей"),
         ]
 
         for index, (key, caption) in enumerate(card_items):
-
             card = QFrame()
             card.setObjectName("card")
-
-            card_layout = QVBoxLayout(card)
-            card_layout.setContentsMargins(14, 10, 14, 10)
+            card_layout = QHBoxLayout(card)
+            card_layout.setContentsMargins(13, 9, 13, 9)
+            card_layout.setSpacing(10)
 
             name = QLabel(caption)
             name.setObjectName("muted")
-
             value = QLabel("0")
             value.setObjectName("metric")
+            value.setMinimumWidth(55)
+            card_layout.addWidget(name, 1)
+            card_layout.addWidget(value, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
-            card_layout.addWidget(name)
-            card_layout.addWidget(value)
-
-            grid.addWidget(
-                card,
-                index // 4,
-                index % 4
-            )
-
+            grid.addWidget(card, index // 4, index % 4)
             self.cards[key] = value
 
         layout.addLayout(grid)
 
-        self.status_check_label = QLabel(
-            "Проверка суммы категорий: —"
-        )
-
+        self.status_check_label = QLabel("●  Проверка суммы категорий: —")
         self.status_check_label.setObjectName("muted")
+        self.status_check_label.setStyleSheet("font-weight: 700; padding: 3px 4px;")
         layout.addWidget(self.status_check_label)
 
-        layout.addWidget(self.heading("⚠  Наиболее частые ошибки"))
+        lower = QHBoxLayout()
+        lower.setSpacing(12)
+
+        errors_panel = QFrame()
+        errors_panel.setObjectName("card")
+        errors_layout = QVBoxLayout(errors_panel)
+        errors_layout.setContentsMargins(12, 10, 12, 10)
+        errors_title = QLabel("⚠  Наиболее частые ошибки")
+        errors_title.setStyleSheet("font-size: 15px; font-weight: 800;")
+        errors_layout.addWidget(errors_title)
 
         self.error_table = QTableWidget(0, 2)
-
-        self.error_table.setHorizontalHeaderLabels([
-            "Описание ошибки",
-            "Количество"
-        ])
-
+        self.error_table.setHorizontalHeaderLabels(["Ошибка", "Количество"])
         configure_table(self.error_table)
+        self.error_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.error_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        errors_layout.addWidget(self.error_table, 1)
 
-        self.error_table.horizontalHeader().setSectionResizeMode(
-            0,
-            QHeaderView.ResizeMode.Stretch
-        )
+        runs_panel = QFrame()
+        runs_panel.setObjectName("card")
+        runs_layout = QVBoxLayout(runs_panel)
+        runs_layout.setContentsMargins(12, 10, 12, 10)
+        runs_title = QLabel("◷  Последние запуски")
+        runs_title.setStyleSheet("font-size: 15px; font-weight: 800;")
+        runs_layout.addWidget(runs_title)
 
-        self.error_table.horizontalHeader().setSectionResizeMode(
-            1,
-            QHeaderView.ResizeMode.ResizeToContents
-        )
+        self.recent_runs_table = QTableWidget(0, 4)
+        self.recent_runs_table.setHorizontalHeaderLabels(["Дата и время", "Файлов", "Багажа", "Ошибок"])
+        configure_table(self.recent_runs_table)
+        self.recent_runs_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        runs_layout.addWidget(self.recent_runs_table, 1)
 
-        layout.addWidget(self.error_table, 1)
+        lower.addWidget(errors_panel, 5)
+        lower.addWidget(runs_panel, 5)
+        layout.addLayout(lower, 1)
 
+        self.load_recent_runs()
         return page
 
     # --------------------------------------------------------
@@ -3380,6 +3423,7 @@ class MainWindow(QMainWindow):
         )
 
         self.save_run(stats)
+        self.load_recent_runs()
 
         self.statusBar().showMessage(
             "Анализ завершён"
