@@ -168,33 +168,43 @@ def init_database():
             )
         """)
 
-        # Создаём администратора при первом запуске.
-        existing = db.execute(
-            "SELECT id FROM users WHERE username = ?",
-            ("Buli",)
-        ).fetchone()
+        # Первый администратор создаётся через мастер первоначальной
+        # настройки. В исходниках больше нет общего пароля по умолчанию.
 
-        if not existing:
 
-            salt, password_hash = hash_password("3108")
+def database_has_users():
 
-            db.execute("""
-                INSERT INTO users (
-                    username,
-                    password_hash,
-                    salt,
-                    is_admin,
-                    active,
-                    expires_at,
-                    created_at
-                )
-                VALUES (?, ?, ?, 1, 1, NULL, ?)
-            """, (
-                "Buli",
-                password_hash,
-                salt,
-                datetime.now().isoformat()
-            ))
+    with sqlite3.connect(DB_PATH) as db:
+        return db.execute(
+            "SELECT 1 FROM users LIMIT 1"
+        ).fetchone() is not None
+
+
+def create_initial_admin(username, password):
+
+    username = username.strip()
+
+    if len(username) < 3:
+        raise ValueError("Логин должен содержать минимум 3 символа.")
+
+    if len(password) < 12:
+        raise ValueError("Пароль должен содержать минимум 12 символов.")
+
+    salt, password_hash = hash_password(password)
+
+    with sqlite3.connect(DB_PATH) as db:
+        db.execute("""
+            INSERT INTO users (
+                username, password_hash, salt,
+                is_admin, active, expires_at, created_at
+            )
+            VALUES (?, ?, ?, 1, 1, NULL, ?)
+        """, (
+            username,
+            password_hash,
+            salt,
+            datetime.now().isoformat()
+        ))
 
 
 def get_user_by_id(user_id):
@@ -526,6 +536,101 @@ class LoginDialog(QDialog):
             return
 
         self.user = user
+        self.accept()
+
+
+# ============================================================
+# FIRST-RUN ADMIN SETUP
+# ============================================================
+
+class FirstRunSetupDialog(QDialog):
+
+    def __init__(self, parent=None):
+
+        super().__init__(parent)
+        self.setWindowTitle("Первоначальная настройка — SVOLog Analyzer")
+        self.setMinimumWidth(460)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(28, 26, 28, 24)
+        layout.setSpacing(12)
+
+        title = QLabel("Создание администратора")
+        title.setObjectName("heading")
+        layout.addWidget(title)
+
+        description = QLabel(
+            "Это первый запуск приложения. Создайте личную "
+            "учётную запись администратора. Пароль не задаётся "
+            "заранее и не хранится в исходном коде."
+        )
+        description.setWordWrap(True)
+        description.setObjectName("muted")
+        layout.addWidget(description)
+
+        layout.addWidget(QLabel("Имя пользователя"))
+        self.username = QLineEdit()
+        self.username.setPlaceholderText("Например, Administrator")
+        layout.addWidget(self.username)
+
+        layout.addWidget(QLabel("Пароль"))
+        self.password = QLineEdit()
+        self.password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.password.setPlaceholderText("Не менее 12 символов")
+        layout.addWidget(self.password)
+
+        layout.addWidget(QLabel("Повторите пароль"))
+        self.confirm = QLineEdit()
+        self.confirm.setEchoMode(QLineEdit.EchoMode.Password)
+        self.confirm.setPlaceholderText("Повторите пароль")
+        self.confirm.returnPressed.connect(self.create_account)
+        layout.addWidget(self.confirm)
+
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+
+        create = QPushButton("Создать администратора")
+        create.setObjectName("primary")
+        create.clicked.connect(self.create_account)
+        buttons.addWidget(create)
+        layout.addLayout(buttons)
+
+    def create_account(self):
+
+        username = self.username.text().strip()
+        password = self.password.text()
+
+        if len(username) < 3:
+            QMessageBox.warning(
+                self, "Проверка", "Логин должен содержать минимум 3 символа."
+            )
+            return
+
+        if len(password) < 12:
+            QMessageBox.warning(
+                self, "Проверка", "Пароль должен содержать минимум 12 символов."
+            )
+            return
+
+        if password != self.confirm.text():
+            QMessageBox.warning(
+                self, "Проверка", "Пароли не совпадают."
+            )
+            return
+
+        try:
+            create_initial_admin(username, password)
+        except sqlite3.IntegrityError:
+            QMessageBox.warning(
+                self, "Проверка", "Такой логин уже существует."
+            )
+            return
+        except Exception as exc:
+            QMessageBox.critical(
+                self, APP_NAME, f"Не удалось создать администратора: {exc}"
+            )
+            return
+
         self.accept()
 
 
@@ -3814,6 +3919,11 @@ def main():
 
     app.setApplicationName(APP_NAME)
     app.setStyleSheet(DARK_STYLE)
+
+    if not database_has_users():
+        setup_dialog = FirstRunSetupDialog()
+        if setup_dialog.exec() != QDialog.DialogCode.Accepted:
+            sys.exit(0)
 
     login_dialog = LoginDialog()
 
