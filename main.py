@@ -30,7 +30,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "0.8.0"
+APP_VERSION = "0.9.0"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("SVOLog_Analyzer.ico")
@@ -1944,7 +1944,7 @@ QLabel#sectionTitle { font-size: 18px; font-weight: 800; color: #f4f7fc; }
 QLabel#cardIcon { background: #1b3554; border: 1px solid #2d5279; border-radius: 14px; color: #75c4ff; font-size: 24px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
 QFrame#card, QFrame#machineCard { background: #121f33; border: 1px solid #263c59; border-radius: 16px; }
 QFrame#card:hover { border-color: #3b6d9c; }
-QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #17395b, stop:0.55 #142943, stop:1 #18243b); border: 1px solid #31577c; border-radius: 22px; }
+QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #17395b, stop:0.55 #142943, stop:1 #18243b); border: 1px solid #31577c; border-radius: 22px; } QLabel#heroTitle { color: #f7fbff; font-size: 25px; font-weight: 800; } QLabel#heroSubtitle { color: #b6c9df; font-size: 13px; }
 QPushButton { background: #1a2b43; border: 1px solid #2c4564; border-radius: 10px; padding: 10px 16px; color: #e9f2fc; font-weight: 600; }
 QPushButton:hover { background: #233d5c; border-color: #4a8cc2; }
 QPushButton:pressed { background: #174e7e; }
@@ -1982,7 +1982,7 @@ QLabel#sectionTitle { font-size: 18px; font-weight: 800; color: #192d46; }
 QLabel#cardIcon { background: #e6f2fc; border: 1px solid #c9dff2; border-radius: 14px; color: #1879c4; font-size: 24px; font-weight: 800; min-width: 48px; max-width: 48px; min-height: 48px; max-height: 48px; }
 QFrame#card, QFrame#machineCard { background: white; border: 1px solid #dbe5ef; border-radius: 16px; }
 QFrame#card:hover { border-color: #a9c8e3; }
-QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #e4f2ff, stop:0.55 #f0f6fc, stop:1 #e8eff9); border: 1px solid #cfdeed; border-radius: 22px; }
+QFrame#hero { background: qlineargradient(x1:0,y1:0,x2:1,y2:1, stop:0 #e4f2ff, stop:0.55 #f0f6fc, stop:1 #e8eff9); border: 1px solid #cfdeed; border-radius: 22px; } QLabel#heroTitle { color: #192d46; font-size: 25px; font-weight: 800; } QLabel#heroSubtitle { color: #607995; font-size: 13px; }
 QPushButton { background: #edf3f9; border: 1px solid #d2deea; border-radius: 10px; padding: 10px 16px; color: #263d58; font-weight: 600; }
 QPushButton:hover { background: #e0edf9; border-color: #8eb9df; }
 QPushButton#primary { background: #147ed0; border: 1px solid #147ed0; border-radius: 10px; color: white; font-weight: 800; padding: 11px 19px; }
@@ -2522,20 +2522,30 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(46, 38, 46, 34)
         layout.setSpacing(24)
 
-        top = QHBoxLayout()
+        hero = QFrame()
+        hero.setObjectName("hero")
+        hero.setMinimumHeight(142)
+        hero_layout = QHBoxLayout(hero)
+        hero_layout.setContentsMargins(28, 24, 28, 24)
         title_box = QVBoxLayout()
-        title = QLabel("⌂  Главное меню")
-        title.setObjectName("heading")
-        subtitle = QLabel("Выберите оборудование для анализа журналов")
-        subtitle.setObjectName("muted")
+        title = QLabel("Рабочее пространство")
+        title.setObjectName("heroTitle")
+        subtitle = QLabel("Выберите систему досмотра, чтобы открыть инструменты анализа журналов.")
+        subtitle.setObjectName("heroSubtitle")
+        subtitle.setWordWrap(True)
         title_box.addWidget(title)
         title_box.addWidget(subtitle)
-        top.addLayout(title_box)
-        top.addStretch()
-        clock = QLabel("●  Онлайн")
-        clock.setStyleSheet("color: #4bd58a; font-weight: 700;")
-        top.addWidget(clock)
-        layout.addLayout(top)
+        hero_layout.addLayout(title_box, 1)
+        hero_status = QFrame()
+        hero_status.setStyleSheet("QFrame { background: rgba(53, 190, 132, 0.13); border: 1px solid rgba(77, 211, 153, 0.35); border-radius: 12px; }")
+        status_layout = QVBoxLayout(hero_status)
+        status_layout.setContentsMargins(16, 11, 16, 11)
+        clock = QLabel("●  СИСТЕМА ГОТОВА")
+        clock.setStyleSheet("color: #49d69a; font-size: 11px; font-weight: 800;")
+        status_layout.addWidget(clock)
+        status_layout.addWidget(QLabel("Локальная рабочая станция"))
+        hero_layout.addWidget(hero_status, 0, Qt.AlignmentFlag.AlignVCenter)
+        layout.addWidget(hero)
 
         self.machine_search = QLineEdit()
         self.machine_search.setPlaceholderText("⌕   Поиск оборудования...")
