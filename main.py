@@ -1611,15 +1611,22 @@ class Analyzer:
 
         self.calibrations = 0
 
-    def analyze(self, paths):
+    def analyze(self, paths, progress_callback=None):
 
         self.reset()
 
+        paths = list(paths)
+        total_paths = len(paths)
         seen_hashes = set()
 
-        for path in paths:
+        for path_index, path in enumerate(paths, 1):
 
             path = Path(path)
+
+            if callable(progress_callback):
+                progress_callback(
+                    f"Чтение файла {path_index}/{total_paths}: {path.name}"
+                )
 
             try:
                 content = read_log(path)
@@ -1646,6 +1653,11 @@ class Analyzer:
             self.files.append(str(path))
             self.file_count += 1
 
+            if callable(progress_callback):
+                progress_callback(
+                    f"Разбор строк {path_index}/{total_paths}: {path.name}"
+                )
+
             for line_no, line in enumerate(
                 content.splitlines(),
                 1
@@ -1670,6 +1682,11 @@ class Analyzer:
                     "ids": extract_identifiers(line),
 
                 })
+
+        if callable(progress_callback):
+            progress_callback(
+                f"Связывание событий и идентификаторов: {len(self.records):,} строк"
+            )
 
         uf = UnionFind()
 
@@ -1871,6 +1888,11 @@ class Analyzer:
 
                     })
 
+        if callable(progress_callback):
+            progress_callback(
+                f"Формирование хронологии для {len(self.bags):,} единиц багажа"
+            )
+
         for bag in self.bags.values():
 
             bag["events"].sort(
@@ -2052,9 +2074,12 @@ class AnalysisWorker(QThread):
 
             analyzer = Analyzer()
 
-            self.progress.emit("Чтение и обработка лог-файлов…")
+            self.progress.emit("Подготовка анализа…")
 
-            stats = analyzer.analyze(self.paths)
+            stats = analyzer.analyze(
+                self.paths,
+                progress_callback=self.progress.emit
+            )
 
             self.finished_analysis.emit(analyzer, stats)
 
