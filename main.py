@@ -32,7 +32,7 @@ except Exception:
 
 
 APP_NAME = "SVOLog Analyzer"
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.3.1"
 
 DB_PATH = Path(__file__).with_name("svolog.db")
 ICON_PATH = Path(__file__).with_name("assets") / "svolog_logo.svg"
