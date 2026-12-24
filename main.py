@@ -352,18 +352,23 @@ def finish_session(session_id):
 
 class AirportBackgroundWidget(QWidget):
 
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.background_renderer = (
+            QSvgRenderer(str(BACKGROUND_PATH), self)
+            if BACKGROUND_PATH.exists()
+            else None
+        )
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        if BACKGROUND_PATH.exists():
-            renderer = QSvgRenderer(str(BACKGROUND_PATH))
-            if renderer.isValid():
-                renderer.render(painter, QRectF(self.rect()))
-            else:
-                painter.fillRect(self.rect(), QColor("#08172e"))
+        if self.background_renderer and self.background_renderer.isValid():
+            self.background_renderer.render(painter, QRectF(self.rect()))
         else:
             painter.fillRect(self.rect(), QColor("#08172e"))
         painter.fillRect(self.rect(), QColor(4, 15, 32, 150))
+        painter.end()
 
 class MachineIconWidget(QWidget):
 
@@ -440,6 +445,12 @@ class LoginDialog(QDialog):
     def __init__(self, parent=None):
 
         super().__init__(parent)
+
+        self.background_renderer = (
+            QSvgRenderer(str(BACKGROUND_PATH), self)
+            if BACKGROUND_PATH.exists()
+            else None
+        )
 
         self.user = None
 
@@ -577,12 +588,8 @@ class LoginDialog(QDialog):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
 
-        if BACKGROUND_PATH.exists():
-            renderer = QSvgRenderer(str(BACKGROUND_PATH))
-            if renderer.isValid():
-                renderer.render(painter, QRectF(self.rect()))
-            else:
-                painter.fillRect(self.rect(), QColor("#08172b"))
+        if self.background_renderer and self.background_renderer.isValid():
+            self.background_renderer.render(painter, QRectF(self.rect()))
         else:
             painter.fillRect(self.rect(), QColor("#08172b"))
 
